@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Feed;
 using JobRadar.Api.Features.Scoring;
 using JobRadar.Api.Features.Profiles;
 using JobRadar.Api.Features.Collection;
@@ -93,6 +94,7 @@ public partial class Program
         app.MapStatus();
         app.MapTheme();
         app.MapScores();
+        app.MapFeed();
         app.MapProfile();
         return app;
     }

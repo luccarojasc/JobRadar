@@ -29,6 +29,8 @@ After building the web app, run `dotnet run --project desktop` on Windows x64 wi
 
 The top menu switches between sections. The light or dark theme is saved in SQLite across restarts. Dashboard metrics are placeholders until collection and reporting are available.
 
+Open **Vagas** to filter and page through imported jobs. Opening details records the first view. Unscored jobs appear under **Revisar**.
+
 Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Saving recalculates open jobs. Inspect the cached breakdown at `GET /api/jobs/{id}/score`.
 
 ## Local database

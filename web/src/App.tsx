@@ -1,3 +1,4 @@
+import { Feed } from './Feed'
 import { Profile } from './Profile'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router'
@@ -10,7 +11,7 @@ const sections = [
   ['preparacao', 'Preparação', FileText, 'Aqui você poderá revisar os materiais das vagas selecionadas.'],
   ['candidaturas', 'Candidaturas', ClipboardList, 'Aqui você poderá acompanhar as etapas de cada candidatura.'],
   ['perfil', 'Perfil e modelos', UserRound, 'Aqui você poderá editar competências, currículos e respostas.'],
-  ['atalhos', 'Atalhos', Keyboard, 'Use Tab e Shift + Tab para navegar entre os controles e Enter para ativá-los.'],
+  ['atalhos', 'Atalhos', Keyboard, 'Em Vagas, Ctrl + K foca a busca. Use as setas para percorrer a lista, Enter para abrir os detalhes e Esc para fechar.'],
 ] as const
 
 const metrics = [
@@ -63,7 +64,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         {sections.map(([path, label, Icon, text]) => <Route key={path} path={path} element={
-          path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
+          path === "vagas" ? <Feed /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
             <h2>{path === 'atalhos' ? 'Navegação pelo teclado' : 'Em desenvolvimento'}</h2>
             <p>{text}</p><Link to="/">Voltar ao painel</Link>
           </section></>

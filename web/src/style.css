@@ -96,3 +96,44 @@ footer { border-top: 1px solid var(--line); padding: 16px 0; }
 .profile .entry { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
 .profile textarea { min-height: 100px; margin-bottom: 8px; }
 .profile .entry label:has(select) { grid-column: 1 / -1; }
+
+.feed :disabled { opacity: .55; cursor: default; }
+.tracks, .paging { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 18px; }
+.tracks button, .filters button { background: var(--surface); color: var(--accent); border: 1px solid var(--line); }
+.tracks button[aria-pressed=true] { background: var(--accent); color: var(--surface); }
+.tracks label { margin-left: auto; font-size: 14px; }
+.results { padding: 0; overflow: hidden; }
+.filters { display: grid; grid-template-columns: 1.4fr repeat(4,1fr) auto; padding: 18px; gap: 12px; align-items: end; }
+.filters label { font-weight: 600; font-size: 14px; min-width: 0; }
+.filters input, .paging select { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.filters input { display: block; margin-top: 6px; width: 100%; font-weight: 400; }
+.feed table { width: 100%; table-layout: fixed; font-size: 14px; text-align: left; }
+.feed th { font-size: 12px; color: var(--muted); text-transform: uppercase; background: var(--bg); }
+.feed th:first-child { width: 21%; }
+.feed th:nth-last-child(-n+2) { width: 8%; }
+.feed td, .feed th { padding: 14px 10px; overflow-wrap: anywhere; border-block: 1px solid var(--line); }
+.feed tbody tr { cursor: pointer; }
+.feed tbody tr:is(:hover,:focus-within) { background: var(--bg); }
+.job-title { text-align: left; padding: 3px; color: var(--ink); background: transparent; }
+.unread { flex: none; background: var(--accent); width: 8px; height: 8px; border-radius: 50%; }
+.feed small, .feed strong { color: var(--mint); }
+.paging { padding-inline: 16px; font-size: 14px; }
+.paging label { margin-right: auto; }
+.paging button { padding: 10px; }
+.vacancy { margin: auto; width: min(92%,950px); max-height: 88dvh; color: var(--ink); overflow-wrap: anywhere; }
+.vacancy::backdrop { background: #06142ba8; }
+.vacancy .history { background: var(--bg); padding: 12px; border-radius: 8px; margin-top: 16px; }
+.vacancy dl div { display: flex; justify-content: space-between; padding: 7px; border-bottom: 1px solid var(--line); }
+.vacancy dl dd { font-size: 15px; color: var(--accent); }
+.vacancy li { color: var(--muted); font-size: 14px; }
+@media (max-width: 1000px) {
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .tracks label { margin-left: 0; }
+  .feed thead { display: none; }
+  .feed table, .feed tbody { display: block; }
+  .feed tbody tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; border-block-start: 1px solid var(--line); }
+  .feed td { display: block; padding: 5px; border: none; }
+  .feed td:first-child { grid-column: 1 / -1; }
+  .feed td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; }
+  .paging { border-top: 1px solid var(--line); }
+}
