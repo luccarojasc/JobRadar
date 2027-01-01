@@ -8,7 +8,7 @@ namespace JobRadar.Api.Features.Scoring;
 
 public record Result(bool Eligible, string Track, string Band, decimal? Overall, decimal? Technical,
     int Area, Fit Skills, decimal? Experience, int? Pay, int? Location, int? Mode,
-    decimal Earned, int Available, List<string> Reasons, List<string> Exclusions);
+    decimal Earned, int Available, List<string> Reasons, List<string> Exclusions, string? MatchedArea = null);
 
 public static class Ranking
 {
@@ -182,6 +182,6 @@ public static class Ranking
         return new(exclusions.Count == 0, exclusions.Count > 0 ? "Fora do alvo" : mid ? "Pleno" :
             junior ? "Principal" : "Revisar", overall.HasValue ? Band(overall.Value) : "Fora do alvo",
             overall, fit.Percent, area, fit, experience, pay, locationPoints, modePoints,
-            earned, available, reasons, exclusions);
+            earned, available, reasons, exclusions, matches.FirstOrDefault().Key);
     }
 }

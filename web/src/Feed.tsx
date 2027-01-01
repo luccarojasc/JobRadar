@@ -1,0 +1,229 @@
+import { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, ExternalLink, Search, X } from 'lucide-react'
+
+const filters = { keyword: 'Palavra-chave', company: 'Empresa', area: 'Área', location: 'Localização', mode: 'Modalidade' }
+const empty = { keyword: '', company: '', area: '', location: '', mode: '', unread: false }
+const tracks = ['Principal', 'Pleno', 'Revisar']
+type Pay = {
+  salaryMinMinor?: number | null, salaryMaxMinor?: number | null, currency?: string | null, payPeriod?: string | null,
+  grossMonthlyBrlMinCents?: number | null, grossMonthlyBrlMaxCents?: number | null
+}
+type Job = Pay & {
+  id: number, title: string, company: string, area: string | null, mode: string | null,
+  location: string | null, overallScore: number | null, technicalPercent: number | null, viewed: boolean,
+  previous: { title: string, submittedAt: string, closedAt: string | null } | null
+}
+type Page = { items: Job[], page: number, size: number, total: number, counts: Record<string, number> }
+type Points = number | null
+type Details = {
+  description: string | null, applyUrl: string | null, contract: string | null, workLanguage: string | null,
+  score: null | {
+    overall: Points, technical: Points, band: string, area: number, experience: Points, pay: Points,
+    location: Points, mode: Points, earned: number, available: number, reasons: string[],
+    skills: { required: Points, preferred: Points, transferable: Points }
+  }
+}
+
+export function salary(job: Pay) {
+  const monthly = job.salaryMinMinor == null && job.salaryMaxMinor == null
+  const low = monthly ? job.grossMonthlyBrlMinCents : job.salaryMinMinor
+  const high = monthly ? job.grossMonthlyBrlMaxCents : job.salaryMaxMinor
+  if (low == null && high == null) return 'Não informado'
+  const currency = monthly ? 'BRL' : job.currency
+  if (!currency || !/^[A-Z]{3}$/.test(currency)) return 'Moeda desconhecida'
+  const format = new Intl.NumberFormat('pt-BR', { style: 'currency', currency })
+  const scale = 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2)
+  const amount = (n: number) => format.format(n / scale)
+  const range = low == null ? 'Até ' + amount(high!) : high != null && low !== high
+    ? amount(low) + ' a ' + amount(high) : amount(low)
+  return range + (monthly ? ' / mês' : job.payPeriod ? ' / ' + job.payPeriod : '')
+}
+
+export function external(value: string | null) {
+  if (!value) return
+  try {
+    const url = new URL(value)
+    if (['https:', 'http:'].includes(url.protocol) && !url.username && !url.password &&
+      !/^(localhost\.?$|127\.|0\.|\[::1\])/.test(url.hostname)) return url.href
+  } catch { return }
+}
+
+const number = (n: Points, suffix = '') => n == null ? '—' : n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + suffix
+
+function Vacancy({ job, close }: { job: Job, close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [info, setInfo] = useState<Details>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    const element = dialog.current!
+    element.showModal()
+    fetch('/api/jobs/' + job.id + '/open', { method: 'POST', signal: controller.signal })
+      .then(r => r.ok ? r.json() : Promise.reject()).then(setInfo)
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+    return () => { controller.abort(); element.close() }
+  }, [job.id])
+  const score = info?.score
+  const url = external(info?.applyUrl ?? null)
+  return <dialog ref={dialog} aria-labelledby="job-title" onCancel={close} className="vacancy card">
+    <div className="flex justify-between items-start gap-4">
+      <h2 id="job-title">{job.title}</h2>
+      <button onClick={close}><X size={16}/>Fechar</button>
+    </div>
+    <p>{[job.company, job.location, job.mode, salary(job), info?.contract, info?.workLanguage].filter(Boolean).join(' · ')}</p>
+    {job.previous && <p className="history">Envio anterior em {new Date(job.previous.submittedAt).toLocaleDateString('pt-BR')} para {job.previous.title}
+      {job.previous.closedAt && ' · Vaga encerrada'}</p>}
+    {failed ? <p role="alert">Não foi possível abrir esta vaga. Atualize a lista.</p> : !info ? <p>Carregando…</p> :
+      <div className="grid md:grid-cols-2 gap-6 mt-5">
+        <div><h3>Descrição e requisitos</h3>
+          <p className="whitespace-pre-wrap mt-3">{info.description || 'Descrição indisponível.'}</p>
+          {url && <a className="primary mt-4 w-fit" href={url} target="_blank" rel="noopener noreferrer">Abrir anúncio <ExternalLink size={16}/></a>}
+        </div>
+        {score ? <div>
+          <h3>Geral {number(score.overall, '/100')} · Técnica {number(score.technical, '%')}</h3>
+          <p>{score.band} · {number(score.earned)} de {score.available} pontos</p>
+          <dl className="my-3">{Object.entries({
+            'Área': number(score.area, ' / 25'), 'Obrigatórios': number(score.skills.required, ' / 20'),
+            'Desejáveis': number(score.skills.preferred, ' / 5'), 'Transferíveis': number(score.skills.transferable, ' / 5'),
+            'Experiência': number(score.experience, ' / 15'), 'Salário': number(score.pay, ' / 15'),
+            'Localização': number(score.location, ' / 10'), 'Modalidade': number(score.mode, ' / 5'),
+          }).map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+          <h3>Como a nota foi calculada</h3>
+          <ul className="list-disc pl-5 mt-2">{score.reasons.map((reason, i) => <li key={i}>{reason}</li>)}</ul>
+        </div> : <p>Nota indisponível. Salve seu perfil para calcular a compatibilidade.</p>}
+      </div>}
+  </dialog>
+}
+
+export function Feed() {
+  const [query, setQuery] = useState({ ...empty, track: 'Principal', page: 1 })
+  const [page, setPage] = useState<Page>()
+  const [selected, setSelected] = useState<Job>()
+  const [busy, setBusy] = useState(true)
+  const [error, setError] = useState('')
+  const returnTo = useRef<number | null>(null)
+  const search = useRef<HTMLInputElement>(null)
+  const [revision, refresh] = useState(0)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (event.ctrlKey && event.key.toLowerCase() === 'k' && !selected) {
+        event.preventDefault()
+        search.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', shortcut)
+    return () => document.removeEventListener('keydown', shortcut)
+  }, [selected])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setBusy(true)
+    setError('')
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/feed', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(query), signal: controller.signal,
+        })
+        if (!response.ok) throw Error()
+        const result = await response.json()
+        if (!controller.signal.aborted) setPage(result)
+      } catch {
+        if (!controller.signal.aborted) { setPage(undefined); setError('Falha ao carregar as vagas.') }
+      } finally { if (!controller.signal.aborted) setBusy(false) }
+    }, 200)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [query, revision])
+
+  useEffect(() => {
+    if (busy || returnTo.current == null) return
+    const button = document.getElementById('job-' + returnTo.current)
+    const fallback = document.querySelector<HTMLButtonElement>('.job-title')
+    const target = button ?? fallback ?? search.current
+    target?.focus()
+    returnTo.current = null
+  }, [busy, page])
+
+  async function resize(pageSize: number) {
+    setSaving(true)
+    try {
+      const response = await fetch('/api/feed/size', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pageSize }),
+      })
+      if (!response.ok) throw Error()
+      setQuery(q => ({ ...q, page: 1 }))
+    } catch { setError('Falha ao salvar o tamanho da página.') }
+    finally { setSaving(false) }
+  }
+
+  return <div className="feed">
+    <div className="flex flex-wrap justify-between items-center gap-3">
+      <div><h1>Vagas</h1><p>Abra uma vaga para consultar os requisitos e a composição da nota.</p></div>
+      <button onClick={() => refresh(n => n + 1)} disabled={busy}>Atualizar lista</button>
+    </div>
+    <div className="tracks">
+      {tracks.map(track => <button key={track} aria-pressed={query.track === track}
+        onClick={() => setQuery({ ...query, track, page: 1 })}>{track} {page && (page.counts[track] ?? 0)}</button>)}
+      <button disabled title="Reservada para o piloto">Desenvolvimento</button>
+      <label><input type="checkbox" checked={query.unread}
+        onChange={e => setQuery({ ...query, unread: e.target.checked, page: 1 })}/> Ainda não visualizadas</label>
+    </div>
+    <div className="card results">
+      <div className="filters">
+        {(Object.keys(filters) as (keyof typeof filters)[]).map(key => <label key={key}>{filters[key]}
+          <input ref={key === 'keyword' ? search : undefined} type="search" maxLength={160} value={query[key]}
+            placeholder={key === 'keyword' ? 'Título ou descrição' : undefined}
+            onChange={e => setQuery({ ...query, [key]: e.target.value, page: 1 })}/>
+        </label>)}
+        <button onClick={() => setQuery({ ...empty, page: 1, track: query.track })}>Limpar</button>
+      </div>
+      {error && <p role="alert" className="p-4">{error}</p>}
+      {busy && <p role="status" className="px-4">Buscando vagas…</p>}
+      {page && <div aria-busy={busy}>
+        {page.items.length === 0 ? <div className="empty"><Search size={28}/>
+          <h3>Nenhuma vaga nesta lista</h3>
+          <p>Confira os filtros e as outras abas. Vagas sem classificação aparecem em Revisar.</p>
+        </div> :
+          <table aria-label="Vagas abertas">
+            <thead><tr>{['Vaga', 'Empresa', 'Área', 'Salário', 'Modalidade', 'Localização', 'Geral', 'Técnica']
+              .map(name => <th key={name}>{name}</th>)}</tr></thead>
+            <tbody>{page.items.map(job => <tr key={job.id} onClick={() => { if (!busy) setSelected(job) }}>
+              <td><button id={'job-' + job.id} disabled={busy} className="job-title" onKeyDown={event => {
+                if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
+                event.preventDefault()
+                const row = event.currentTarget.closest('tr')!
+                const next = event.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling
+                next?.querySelector('button')?.focus()
+              }}>
+                {!job.viewed && <span aria-label="Não visualizada" role="img" className="unread"/>}{job.title}
+              </button>{job.previous && <small>Há outro envio à empresa</small>}</td>
+              <td data-label="Empresa">{job.company}</td><td data-label="Área">{job.area || '—'}</td>
+              <td data-label="Salário">{salary(job)}</td><td data-label="Modalidade">{job.mode || '—'}</td>
+              <td data-label="Localização">{job.location || '—'}</td>
+              <td data-label="Geral"><strong>{number(job.overallScore)}</strong></td>
+              <td data-label="Técnica">{number(job.technicalPercent, '%')}</td>
+            </tr>)}</tbody>
+          </table>}
+        <div className="paging">
+          <label>Por página <select value={page.size} disabled={saving || busy} onChange={e => void resize(Number(e.target.value))}>
+            {[10, 20, 25, 50].map(n => <option key={n}>{n}</option>)}
+          </select></label>
+          <span aria-live="polite">{page.total ? (page.page - 1) * page.size + 1 : 0} a {Math.min(page.page * page.size, page.total)} de {page.total} vagas</span>
+          <button aria-label="Página anterior" disabled={busy || page.page <= 1}
+            onClick={() => setQuery({ ...query, page: page.page - 1 })}><ChevronLeft size={16}/></button>
+          <span>{page.page} / {Math.max(1, Math.ceil(page.total / page.size))}</span>
+          <button aria-label="Próxima página" disabled={busy || page.page * page.size >= page.total}
+            onClick={() => setQuery({ ...query, page: page.page + 1 })}><ChevronRight size={16}/></button>
+        </div>
+      </div>}
+    </div>
+    {selected && <Vacancy job={selected} close={() => {
+      returnTo.current = selected.id
+      setBusy(true)
+      setSelected(undefined)
+      refresh(n => n + 1)
+    }}/>}
+  </div>
+}

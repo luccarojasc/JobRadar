@@ -7,7 +7,7 @@ namespace JobRadar.Api.Features.Scoring;
 
 public static class ScoreCache
 {
-    private const string Version = "1-preview";
+    private const string Version = "2-preview";
 
     public static async Task<Editor?> Current(JobRadarDb db) =>
         await db.Profile.AnyAsync() ? await ProfileEndpoints.ReadEditor(db) : null;

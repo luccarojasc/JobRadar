@@ -10,7 +10,7 @@ Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. 
 
 ## Avaliação de vagas
 
-A API local calcula as notas ao salvar o perfil e ao importar anúncios. O feed será implementado em outra etapa. O endereço `GET /api/jobs/{id}/score` retorna a versão, a data, os componentes, as inferências e os motivos de exclusão. Sem avaliação, a resposta é 204. Vagas descartadas ficam ocultas.
+A API local calcula as notas ao salvar o perfil e ao importar anúncios. O endereço `GET /api/jobs/{id}/score` retorna a versão, a data, os componentes, as inferências e os motivos de exclusão. Sem avaliação, a resposta é 204. Vagas descartadas ficam ocultas.
 
 A nota geral soma área (25), técnica (30), experiência e senioridade (15), salário (15), localização (10) e modalidade (5). Salário ausente, estrangeiro ou sem base mensal comparável sai do denominador. Assim, 68 de 85 equivale a 80 de 100. As faixas começam em 85, 75, 65 e 50, antes de arredondar. Os demais dados ausentes ficam sinalizados e não rendem pontos.
 
@@ -40,13 +40,17 @@ Nesta versão interna, a API cria o banco em `%LOCALAPPDATA%\JobRadar\JobRadar.d
 
 ## Coleta interna
 
-A importação do Greenhouse, do Lever e do Ashby está disponível para testes de desenvolvimento. Ela fica desativada por padrão. A lista de vagas ainda não exibe os anúncios importados.
+A importação do Greenhouse, do Lever e do Ashby está disponível para testes de desenvolvimento. Ela fica desativada por padrão. Abra **Vagas** e use **Atualizar lista** para consultar os anúncios já importados. Esse botão não inicia uma coleta.
 
 ## Encontrar uma vaga
 
-No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, área, localização e modalidade. Use a nota geral para ordenar as oportunidades e a nota técnica para conferir os conhecimentos exigidos. Abra a vaga para entender os pontos e conferir quais informações foram estimadas.
+No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, área, localização e modalidade. A lista usa a nota geral em ordem decrescente e prioriza vagas recentes em caso de empate. A nota técnica mostra a compatibilidade com os requisitos. Abra a vaga para entender os pontos e conferir quais informações foram estimadas.
 
-O indicador ao lado do título identifica vagas ainda não visualizadas. Se descartar uma oportunidade por engano, selecione **Desfazer** em até dez segundos.
+O indicador ao lado do título identifica vagas ainda não visualizadas. Abrir os detalhes registra a primeira leitura. Use **Ainda não visualizadas** para ocultar as já abertas. A escolha de 10, 20, 25 ou 50 vagas por página fica salva localmente.
+
+**Principal** reúne vagas júnior e trainee. **Pleno** tem sua própria lista. **Revisar** inclui vagas sem nota ou com senioridade desconhecida. **Desenvolvimento** está reservada até o piloto. O histórico mostra o envio confirmado mais recente a outra vaga da mesma empresa.
+
+Pressione Ctrl + K para pesquisar. Com o foco no título de uma vaga, use as setas para cima e para baixo, Enter para abrir e Esc para fechar os detalhes. As ações de salvar e descartar serão implementadas na próxima etapa.
 
 ## Publicações da mesma vaga
 
