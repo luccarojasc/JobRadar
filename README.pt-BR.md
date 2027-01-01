@@ -4,21 +4,24 @@
 
 O JobRadar será um aplicativo para Windows que ajuda a encontrar vagas, comparar requisitos e acompanhar candidaturas. A pessoa candidata revisa o material e faz o envio no site da empresa.
 
-**Em desenvolvimento.** A API e a página web funcionam separadamente. A primeira distribuição do executável para Windows está prevista para a v1.0.0.
+**Em desenvolvimento.** O ASP.NET Core serve a página React e a API na mesma porta local. A primeira distribuição do executável para Windows está prevista para a v1.0.0.
 
 ## Verificar uma instalação limpa
 
 Use o SDK .NET 10 indicado em global.json e o Node.js 24.22.3 x64. Na raiz do repositório, execute as mesmas verificações da CI. O build web inclui a validação de tipos do TypeScript.
 
 ```sh
-dotnet restore --locked-mode
-dotnet build -c Release --no-restore
-dotnet test -c Release --no-build
 cd web
 npm ci
 npm run build
 npm test
+cd ..
+dotnet restore --locked-mode
+dotnet build -c Release --no-restore
+dotnet test -c Release --no-build
 ```
+
+Compile a interface como indicado acima. Na raiz do repositório, execute `dotnet run --project api` e abra o endereço `http://127.0.0.1` mostrado no terminal, incluindo a porta. A página consulta `/health` na mesma origem.
 
 ## Banco local
 
