@@ -1,10 +1,11 @@
+using JobRadar.Api.Features.Alerts;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json.Serialization;
 
 namespace JobRadar.Api.Features.Outlook;
 
-// Diagnostic cursor only. An alert parser must own its own checkpoint.
+// Checkpoints are independent for diagnostic and import consumers.
 public sealed record InboxPage(int Accepted, int Ignored, bool More, string Cursor);
 public sealed class InboxReader(HttpClient http)
 {
@@ -13,9 +14,10 @@ public sealed class InboxReader(HttpClient http)
     private sealed record MailAddress(string? Address);
     private sealed record Person(MailAddress? EmailAddress);
     private sealed record Header(string? Name, string? Value);
+    private sealed record Body(string? ContentType, string? Content);
     private sealed record Message(string? Id, string? ParentFolderId, bool? IsDraft, string? Subject,
         Person? From, Person? Sender, Header[]? InternetMessageHeaders,
-        [property: JsonPropertyName("@removed")] object? Removed);
+        [property: JsonPropertyName("@removed")] object? Removed, Body? Body);
     private sealed record Page(Message[]? Value,
         [property: JsonPropertyName("@odata.nextLink")] string? Next,
         [property: JsonPropertyName("@odata.deltaLink")] string? Delta);
@@ -46,6 +48,9 @@ public sealed class InboxReader(HttpClient http)
                 string.Equals(h.Name, "X-JobRadar-Report", StringComparison.OrdinalIgnoreCase)) != true;
     }
 
+    private static AlertSource? Identify(Message message) => AlertParser.Identify(
+        message.From?.EmailAddress?.Address, message.Sender?.EmailAddress?.Address, message.Subject);
+
     private static void Validate(string link, string id)
     {
         if (!Uri.TryCreate(link, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
@@ -56,7 +61,8 @@ public sealed class InboxReader(HttpClient http)
             path != $"/v1.0/me/mailFolders('{id}')/messages/delta") throw new InvalidDataException();
     }
 
-    public async Task<InboxPage> Check(string token, string owner, string? cursor, CancellationToken ct)
+    public async Task<InboxPage> Check(string token, string owner, string? cursor, CancellationToken ct,
+        List<Opening>? alerts = null)
     {
         var folder = await Get<Folder>(Graph + "inbox?$select=id", token, ct);
         if (string.IsNullOrWhiteSpace(folder.Id) || folder.Id.Any(c => !char.IsAsciiLetterOrDigit(c)
@@ -74,7 +80,26 @@ public sealed class InboxReader(HttpClient http)
         if (page.Value == null || (page.Next == null) == (page.Delta == null)) throw new InvalidDataException();
         var next = page.Next ?? page.Delta!;
         Validate(next, folder.Id);
-        var accepted = page.Value.Count(row => Incoming(row, owner, folder.Id));
+        var accepted = 0;
+        foreach (var row in page.Value)
+        {
+            if (!Incoming(row, owner, folder.Id)) continue;
+            if (alerts != null)
+            {
+                if (Identify(row) is not { } provider || row.Id is "." or "..") continue;
+                var messageUrl = Graph + Uri.EscapeDataString(folder.Id) + "/messages/" +
+                    Uri.EscapeDataString(row.Id!) + "?$select=id,parentFolderId,isDraft,subject,from,sender,internetMessageHeaders,body";
+                Message message;
+                try { message = await Get<Message>(messageUrl, token, ct); }
+                catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound) { continue; }
+                if (row.Id != message.Id || !Incoming(message, owner, folder.Id) || Identify(message) != provider ||
+                    message.Body is not { ContentType: { } type, Content: { } content }) continue;
+                var jobs = AlertParser.Parse(provider, type, content);
+                if (jobs.Count == 0) continue;
+                alerts.AddRange(jobs);
+            }
+            accepted++;
+        }
         return new(accepted, page.Value.Length - accepted, page.Next != null, next);
     }
 }

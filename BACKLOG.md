@@ -31,7 +31,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 
 ## v0.4.0 · Source coverage
 
-- [ ] JR-017 Connect the dedicated Outlook account and isolate report messages
+- [x] JR-017 Connect the dedicated Outlook account and isolate report messages
 - [ ] JR-018 Parse LinkedIn, Gupy and Indeed alerts
 - [ ] JR-019 Parse Glassdoor, Vagas.com and Wellfound alerts
 - [ ] JR-020 Enable Adzuna within the permitted plan and validate attribution

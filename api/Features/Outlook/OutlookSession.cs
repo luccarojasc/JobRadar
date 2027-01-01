@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Alerts;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -40,7 +41,7 @@ public sealed class WindowsVault(string directory)
     }
 }
 
-public sealed class OutlookSession(string directory, string? clientId, InboxReader reader)
+public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, bool automatic)
 {
     private static readonly string[] Scopes = ["https://graph.microsoft.com/Mail.Read", "https://graph.microsoft.com/Mail.Send"];
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -49,6 +50,7 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
 
     public object Status() => new
     {
+        automatic,
         supported = OperatingSystem.IsWindows(), configured = Configured,
         linked = OperatingSystem.IsWindows() && new WindowsVault(directory).Exists
     };
@@ -94,7 +96,7 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
                     cache ?? throw new InvalidDataException(), new()));
                 return Results.NoContent();
             }
-            if (action != "check" || !vault.Exists) return Results.Conflict();
+            if (action is not ("check" or "alerts") || !vault.Exists) return Results.Conflict();
             var state = vault.Read();
             if (state.ClientId != clientId) return Results.Conflict();
             cache = state.Cache;
@@ -103,10 +105,14 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
                 return Results.Unauthorized();
             var result = await app.AcquireTokenSilent(Scopes, account).ExecuteAsync(ct);
             if (result.Account.HomeAccountId.Identifier != state.Account) return Results.Unauthorized();
-            var page = await reader.Check(result.AccessToken, state.Owner, state.Cursors.GetValueOrDefault(Checkpoint), ct);
-            state.Cursors[Checkpoint] = page.Cursor;
+            var checkpoint = action == "alerts" ? "inbox:alerts" : Checkpoint;
+            List<Opening>? alerts = action == "alerts" ? [] : null;
+            var page = await reader.Check(result.AccessToken, state.Owner, state.Cursors.GetValueOrDefault(checkpoint), ct, alerts);
+            // Commit jobs first. Replaying a page after a cache write failure is safe.
+            var added = alerts is { Count: > 0 } ? await store.Import(alerts, ct) : 0;
+            state.Cursors[checkpoint] = page.Cursor;
             vault.Write(state with { Cache = cache ?? throw new InvalidDataException() });
-            return Results.Ok(new { page.Accepted, page.Ignored, page.More });
+            return Results.Ok(new { page.Accepted, page.Ignored, page.More, added });
         }
         catch (MsalUiRequiredException) { return Results.Unauthorized(); }
         catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)

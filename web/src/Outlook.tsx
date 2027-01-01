@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 
-type Status = { supported: boolean, configured: boolean, linked: boolean }
-type Action = 'connect' | 'disconnect' | 'check'
+type Status = { supported: boolean, configured: boolean, linked: boolean, automatic?: boolean }
+type Action = 'alerts' | 'connect' | 'disconnect' | 'check'
 
 export function explanation(status: Status) {
   if (!status.supported) return 'O login do Outlook requer Windows para proteger a sessão local.'
   if (!status.configured) return 'Registro Microsoft pendente. Configure Outlook__ClientId e reinicie o aplicativo.'
   return status.linked ? 'Sessão salva neste dispositivo.' : 'Use a conta pessoal Microsoft dedicada às vagas.'
+}
+
+export function importSummary(added: number, more: boolean) {
+  return 'Novas vagas nesta página: ' + added + '. ' +
+    (more ? 'Importe novamente para ler a próxima página.' : 'Consulta concluída.')
 }
 
 export function Outlook() {
@@ -39,6 +44,9 @@ export function Outlook() {
           429: 'Limite da Microsoft atingido. Tente mais tarde.',
         }
         setMessage(messages[response.status] ?? 'Operação não concluída. Confira a conexão e o registro Microsoft.')
+      } else if (action === 'alerts') {
+        const page = await response.json()
+        setMessage(importSummary(page.added, page.more))
       } else if (action === 'check') {
         const page = await response.json()
         setMessage('Nesta página, ' + page.accepted + ' mensagens candidatas e ' + page.ignored +
@@ -67,8 +75,13 @@ export function Outlook() {
         </label>
         <button className="primary" disabled={busy}>Conectar com a Microsoft</button>
       </form>}
+    {status?.linked && <p>
+      A importação lê o conteúdo de alertas reconhecidos do LinkedIn, Gupy e Indeed.
+      Apenas os dados das vagas ficam no banco local. {status.automatic ? 'Consulta automática a cada 30 minutos.' : 'Importação manual.'}
+    </p>}
     {status?.linked && <div className="flex flex-wrap gap-3 mt-3">
       <button disabled={busy || !status.configured} className="primary" onClick={() => run('check')}>Verificar Caixa de Entrada</button>
+      <button disabled={busy || !status.configured} onClick={() => run('alerts')}>Importar alertas</button>
       <button disabled={busy} onClick={() => run('disconnect')}>Desconectar neste dispositivo</button>
     </div>}
     <p role="status" className="mt-2">{message}</p>

@@ -35,7 +35,7 @@ Em **Vagas**, filtre os anúncios importados e navegue pelas páginas. Abrir os 
 
 Em **Perfil e modelos**, edite seu perfil, competências e preferências de busca. Salvar recalcula as vagas abertas. Consulte a nota em `GET /api/jobs/{id}/score`.
 
-Consulte a [configuração do Outlook](docs/outlook.md) para login opcional no Windows e verificação manual da Caixa de Entrada.
+Consulte a [configuração do Outlook](docs/outlook.md) para login opcional no Windows, verificação da Caixa de Entrada e importação de alertas do LinkedIn, Gupy e Indeed.
 
 ## Banco local
 

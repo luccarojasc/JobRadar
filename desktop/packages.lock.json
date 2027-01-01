@@ -8,6 +8,11 @@
         "resolved": "1.0.4443.33",
         "contentHash": "LKfPP6uGcOK+Rq3FHw/fqtqcPvjT2/0xEQWf3TBwtSgK7mNoKxw72Lc9S+qcCzxMSoDcbkNemuMKpKhr1ZTUsA=="
       },
+      "HtmlAgilityPack": {
+        "type": "Transitive",
+        "resolved": "1.13.2",
+        "contentHash": "aRdHf89RC1hE+XuvPXNwq6w2tNJpCRfxE+ubiEVtyxJPz5RyoilwRd/k3m/VpE8E0nXclmYMD+UfgOgwW0d1LA=="
+      },
       "Microsoft.Bcl.Cryptography": {
         "type": "Transitive",
         "resolved": "10.0.16",
@@ -208,6 +213,7 @@
       "jobradar.api": {
         "type": "Project",
         "dependencies": {
+          "HtmlAgilityPack": "[1.13.2, )",
           "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
           "Microsoft.Identity.Client": "[4.94.0, )",
           "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
