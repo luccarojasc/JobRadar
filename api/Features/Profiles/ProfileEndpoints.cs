@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Scoring;
 using System.Text.Json;
 using JobRadar.Api.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,11 @@ public static class ProfileEndpoints
     private static async Task<Editor> Load(JobRadarDb db)
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
+        return await ReadEditor(db);
+    }
+
+    internal static async Task<Editor> ReadEditor(JobRadarDb db)
+    {
         var p = await db.Profile.SingleOrDefaultAsync();
         var prefs = await db.Preferences.SingleOrDefaultAsync();
         var skills = await db.Skills.OrderBy(s => s.Category).ThenBy(s => s.DisplayName)
@@ -104,11 +110,7 @@ public static class ProfileEndpoints
         {
             SkillKey = Key(x.Name), DisplayName = x.Name.Trim(), Category = x.Category.Trim(), Level = x.Level
         }));
-        await db.Jobs.Where(j => j.ClosedAt == null).ExecuteUpdateAsync(set => set
-            .SetProperty(j => j.ScoredAt, (DateTime?)null).SetProperty(j => j.OverallScore, (decimal?)null)
-            .SetProperty(j => j.TechnicalPercent, (decimal?)null).SetProperty(j => j.BreakdownJson, (string?)null)
-            .SetProperty(j => j.ScoringVersion, (string?)null));
-        await db.SaveChangesAsync();
+        await ScoreCache.Refresh(db, e, true);
         await transaction.CommitAsync();
         return Results.NoContent();
     }

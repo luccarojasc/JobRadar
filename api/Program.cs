@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Scoring;
 using JobRadar.Api.Features.Profiles;
 using JobRadar.Api.Features.Collection;
 using JobRadar.Api.Features.Appearance;
@@ -16,7 +17,9 @@ public partial class Program
     public static async Task MigrateAsync(WebApplication host)
     {
         await using var scope = host.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<JobRadarDb>().Database.MigrateAsync();
+        var db = scope.ServiceProvider.GetRequiredService<JobRadarDb>();
+        await db.Database.MigrateAsync();
+        await ScoreCache.OnStartup(db);
     }
 
     public static string DataDirectory()
@@ -89,6 +92,7 @@ public partial class Program
         }
         app.MapStatus();
         app.MapTheme();
+        app.MapScores();
         app.MapProfile();
         return app;
     }

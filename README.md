@@ -29,13 +29,13 @@ After building the web app, run `dotnet run --project desktop` on Windows x64 wi
 
 The top menu switches between sections. The light or dark theme is saved in SQLite across restarts. Dashboard metrics are placeholders until collection and reporting are available.
 
-Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Ranking is pending.
+Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Saving recalculates open jobs. Inspect the cached breakdown at `GET /api/jobs/{id}/score`.
 
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
 
-The scheduler uses [public board identifiers](docs/boards.md) for discovery. Greenhouse, Lever and Ashby are off by default. For an internal probe, set `Collection__Greenhouse=true`, `Collection__Lever=true` or `Collection__Ashby=true` before launch. Until eligibility rules are registered, successful discovery runs once per board.
+The scheduler uses [public board identifiers](docs/boards.md) for discovery. Greenhouse, Lever and Ashby are off by default. For an internal probe, set `Collection__Greenhouse=true`, `Collection__Lever=true` or `Collection__Ashby=true` before launch. Initial discovery continues polling boards with eligible openings matching a saved area. Save a profile before discovery.
 
 A complete board import closes missing listings only in that board. Jobs stay open while another publication is active. Matching uses scoped requisition IDs or verified posting URLs.
 

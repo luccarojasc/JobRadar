@@ -6,7 +6,21 @@
 
 Preencha os dados que desejar e abra as seções para incluir ou remover itens. Cadastre cada competência uma vez, com grupo e nível de 0 a 5. Se cadastrar áreas, distribua 100% entre elas. Informe valores mensais brutos em reais inteiros, do piso absoluto ao ideal. O salário atual é opcional e independente desses limites.
 
-Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. O perfil fica no SQLite local, sem criptografia própria. As preferências ainda não classificam vagas. Currículos e respostas virão em etapas futuras.
+Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. O perfil fica no SQLite local, sem criptografia própria. Currículos e respostas virão em etapas futuras.
+
+## Avaliação de vagas
+
+A API local calcula as notas ao salvar o perfil e ao importar anúncios. O feed será implementado em outra etapa. O endereço `GET /api/jobs/{id}/score` retorna a versão, a data, os componentes, as inferências e os motivos de exclusão. Sem avaliação, a resposta é 204. Vagas descartadas ficam ocultas.
+
+A nota geral soma área (25), técnica (30), experiência e senioridade (15), salário (15), localização (10) e modalidade (5). Salário ausente, estrangeiro ou sem base mensal comparável sai do denominador. Assim, 68 de 85 equivale a 80 de 100. As faixas começam em 85, 75, 65 e 50, antes de arredondar. Os demais dados ausentes ficam sinalizados e não rendem pontos.
+
+A nota técnica considera apenas grupos identificados. Requisitos obrigatórios valem até 20, desejáveis até 5 e transferíveis até 5. Cada nível vale um quinto do crédito. Tecnologias relacionadas podem valer metade. Menções na descrição são inferências de baixa confiança. Certificados obrigatórios exigem correspondência pelo nome cadastrado.
+
+Critérios provisórios para revisão no piloto
+
+- Júnior e trainee recebem 5 pontos de senioridade e pleno recebe 3 em uma trilha separada. A duração profissional cobre até 10 pontos, proporcionalmente aos anos exigidos. A estimativa usa a maior duração explícita em anos no campo de experiência. Confira a relevância. Projetos e formação não contam como tempo de emprego.
+- Se a faixa salarial cruzar limites de pontuação ou elegibilidade, a vaga fica para conferência sem o componente salarial.
+- Em sobreposições, prevalece a área com maior peso. Pesos iguais compartilham a posição. O reconhecimento de títulos e regiões é aproximado, sem geocodificação. Revise distâncias e restrições de residência.
 
 ## Janela para Windows
 

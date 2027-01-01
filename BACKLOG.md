@@ -23,7 +23,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 
 ## v0.3.0 · Internal real-job trial
 
-- [ ] JR-012 Edit profile, skills and search preferences
+- [x] JR-012 Edit profile, skills and search preferences
 - [ ] JR-013 Score eligibility and explain technical and overall results
 - [ ] JR-014 Build the paginated feed with fixed filters, details and read state
 - [ ] JR-015 Support saved roles, discard reasons and undo
