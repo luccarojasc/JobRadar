@@ -77,3 +77,22 @@ footer { border-top: 1px solid var(--line); padding: 16px 0; }
   .primary { padding: 9px 12px; }
   h1 { font-size: 26px; }
 }
+
+.profile .savebar {
+  position: sticky; top: 0; z-index: 1; background: var(--bg);
+  display: flex; justify-content: flex-end; align-items: center; gap: 16px;
+  padding-block: 12px; color: var(--mint); font-weight: 600;
+}
+.profile button { width: fit-content; align-self: end; flex-shrink: 0; }
+.profile details { border-top: 1px solid var(--line); margin-top: 14px; }
+.profile summary { cursor: pointer; font-weight: 600; padding-top: 14px; }
+.profile details[open] summary, .profile p { margin-bottom: 12px; }
+.profile .fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(205px,100%),1fr)); gap: 12px; }
+.profile label { font-size: 14px; font-weight: 500; min-width: 0; }
+.profile :is(input:not([type=checkbox]),select,textarea) {
+  display: block; width: 100%; margin-top: 5px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); padding: 9px; scroll-margin-top: 100px;
+}
+.profile .entry { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.profile textarea { min-height: 100px; margin-bottom: 8px; }
+.profile .entry label:has(select) { grid-column: 1 / -1; }

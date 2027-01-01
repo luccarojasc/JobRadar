@@ -29,6 +29,8 @@ After building the web app, run `dotnet run --project desktop` on Windows x64 wi
 
 The top menu switches between sections. The light or dark theme is saved in SQLite across restarts. Dashboard metrics are placeholders until collection and reporting are available.
 
+Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Ranking is pending.
+
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.

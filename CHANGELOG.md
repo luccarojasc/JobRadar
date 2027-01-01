@@ -4,6 +4,7 @@
 
 ### Added
 
+- Edit a professional profile, skill levels and search preferences locally.
 - Reconcile complete board snapshots, preserve active sources and link verified hiring cycles.
 - Opt-in Ashby import for publicly listed openings with board URL validation.
 - Paginated Lever imports and delayed retries for unavailable job boards.
