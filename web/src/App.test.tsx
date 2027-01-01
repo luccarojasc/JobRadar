@@ -1,9 +1,24 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router'
 import { expect, test } from 'vitest'
 import { App } from './App'
 
-test('identifies the app and explains why no jobs are available', () => {
-  const html = renderToStaticMarkup(<App />)
-  expect(html).toContain('<h1>JobRadar</h1>')
+function render(path: string) {
+  return renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+}
+
+test('dashboard distinguishes unavailable metrics from zero', () => {
+  const html = render('/')
+  expect(html).toContain('<h1>Painel</h1>')
+  expect(html.match(/aria-label="Indisponível"/g)).toHaveLength(8)
   expect(html).toContain('A coleta de vagas ainda está indisponível')
+})
+
+test.each([
+  ['/vagas', 'Vagas'], ['/preparacao', 'Preparação'], ['/candidaturas', 'Candidaturas'],
+  ['/perfil', 'Perfil e modelos'], ['/atalhos', 'Atalhos'],
+])('highlights only the current page on %s', (path, label) => {
+  const html = render(path)
+  expect(html).toContain('<h1>' + label + '</h1>')
+  expect(html.match(/aria-current="page"/g)).toHaveLength(1)
 })
