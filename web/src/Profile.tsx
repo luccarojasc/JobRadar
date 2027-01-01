@@ -1,3 +1,4 @@
+import { Outlook } from './Outlook'
 import { useEffect, useState } from 'react'
 
 const lists = {
@@ -169,5 +170,6 @@ export function Profile() {
         </section>
       </fieldset>
     </form>
+    <Outlook />
   </>
 }

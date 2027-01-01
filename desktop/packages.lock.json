@@ -8,6 +8,11 @@
         "resolved": "1.0.4443.33",
         "contentHash": "LKfPP6uGcOK+Rq3FHw/fqtqcPvjT2/0xEQWf3TBwtSgK7mNoKxw72Lc9S+qcCzxMSoDcbkNemuMKpKhr1ZTUsA=="
       },
+      "Microsoft.Bcl.Cryptography": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "RwBTKBhOWE9vu8iX9RQPoEooRSaBwGdQMK+fRRjzan21cmjstnitC5d31xmxzdtXnpxXSFVhw1GZFOIo7NTHkA=="
+      },
       "Microsoft.Data.Sqlite.Core": {
         "type": "Transitive",
         "resolved": "10.0.16",
@@ -154,6 +159,20 @@
         "resolved": "10.0.16",
         "contentHash": "AsbSnJ2d+0jNwsFl5ifd1L69l0NHk7vyT7cE1nANIblfny2+RRftIoCGEQ7ZmPchgVWKgNbzPa1nPGXO5/AYGA=="
       },
+      "Microsoft.Identity.Client": {
+        "type": "Transitive",
+        "resolved": "4.94.0",
+        "contentHash": "o3+yOmUZ+cIN40eUiOntyJHR0ZWRYCXOfnHJ2pgLKLPpZ97Ih4PcH1KzM8TZpE+Nx+//zQC70zatM3LLNYbrjA==",
+        "dependencies": {
+          "Microsoft.Bcl.Cryptography": "10.0.16",
+          "Microsoft.IdentityModel.Abstractions": "8.14.0"
+        }
+      },
+      "Microsoft.IdentityModel.Abstractions": {
+        "type": "Transitive",
+        "resolved": "8.14.0",
+        "contentHash": "iwbCpSjD3ehfTwBhtSNEtKPK0ICun6ov7Ibx6ISNA9bfwIyzI2Siwyi9eJFCJBwxowK9xcA1mj+jBWiigeqgcQ=="
+      },
       "SQLitePCLRaw.bundle_e_sqlite3": {
         "type": "Transitive",
         "resolved": "2.1.14",
@@ -181,10 +200,17 @@
           "SQLitePCLRaw.core": "2.1.14"
         }
       },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
+      },
       "jobradar.api": {
         "type": "Project",
         "dependencies": {
-          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )"
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
+          "Microsoft.Identity.Client": "[4.94.0, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.16, )"
         }
       }
     }

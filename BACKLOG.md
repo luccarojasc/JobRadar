@@ -27,7 +27,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 - [x] JR-013 Score eligibility and explain technical and overall results
 - [x] JR-014 Build the paginated feed with fixed filters, details and read state
 - [x] JR-015 Support saved roles, discard reasons and undo
-- [ ] JR-016 Run an internal trial with live openings and a private profile
+- [x] JR-016 Run an internal trial with live openings and a private profile
 
 ## v0.4.0 · Source coverage
 

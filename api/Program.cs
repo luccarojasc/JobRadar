@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Outlook;
 using JobRadar.Api.Features.Feed;
 using JobRadar.Api.Features.Scoring;
 using JobRadar.Api.Features.Profiles;
@@ -38,6 +39,16 @@ public partial class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddScoped<JobStore>();
+        builder.Services.AddHttpClient<InboxReader>(http =>
+        {
+            http.Timeout = TimeSpan.FromSeconds(30);
+            http.MaxResponseContentBufferSize = 4 * 1024 * 1024;
+        }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false
+        });
+        builder.Services.AddSingleton(sp => new OutlookSession(dataDirectory ?? DataDirectory(),
+            builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>()));
         builder.Services.AddSingleton<DiscardQueue>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscardQueue>());
         builder.Services.AddSingleton(TimeProvider.System);
@@ -95,6 +106,9 @@ public partial class Program
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
         app.MapStatus();
+        app.MapGet("/api/outlook", (OutlookSession session) => session.Status());
+        app.MapPost("/api/outlook/{action}", (string action, MailCommand command, OutlookSession session, CancellationToken ct) =>
+            session.Run(action, command.Address?.Trim(), ct));
         app.MapTheme();
         app.MapScores();
         app.MapFeed();
@@ -103,3 +117,5 @@ public partial class Program
         return app;
     }
 }
+
+public sealed record MailCommand(string? Address);
