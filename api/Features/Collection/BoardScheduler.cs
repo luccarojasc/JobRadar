@@ -102,8 +102,7 @@ internal sealed class CollectionWorker(BoardScheduler scheduler, ILogger<Collect
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1), clock);
-        do
+        while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
@@ -113,6 +112,9 @@ internal sealed class CollectionWorker(BoardScheduler scheduler, ILogger<Collect
             {
                 logger.LogWarning("Board scheduling failed. Will retry on the next tick.");
             }
-        } while (await timer.WaitForNextTickAsync(stoppingToken));
+            // Measure from completion. A timer started before discovery can wake just
+            // before the second seed is due and bunch two providers on the next tick.
+            await Task.Delay(TimeSpan.FromMinutes(1), clock, stoppingToken);
+        }
     }
 }

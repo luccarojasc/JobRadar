@@ -193,7 +193,7 @@ export function Feed() {
       {page && <div aria-busy={busy}>
         {page.items.length === 0 ? <div className="empty"><Search size={28}/>
           <h3>Nenhuma vaga nesta lista</h3>
-          <p>Confira os filtros e as outras abas. Vagas sem classificação aparecem em Revisar.</p>
+          <p>Confira os filtros e as outras abas. Consulte Revisar para vagas sem classificação ou de entrada sem área reconhecida.</p>
         </div> :
           <table aria-label="Vagas abertas">
             <thead><tr>{['Vaga', 'Empresa', 'Área', 'Salário', 'Modalidade', 'Localização', 'Geral', 'Técnica']

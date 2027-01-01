@@ -4,6 +4,7 @@
 
 ### Added
 
+- Document the isolated live pilot and refine office and seniority checks. Space collection passes from completion.
 - Save openings, discard with an optional reason and undo within ten seconds.
 - Browse open jobs with filters, pagination, first-view tracking and score details.
 - Score active jobs against a saved local profile and explain eligibility, technical fit and ranking.

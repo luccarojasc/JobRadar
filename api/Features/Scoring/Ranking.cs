@@ -86,6 +86,18 @@ public static class Ranking
         return tier < 0 ? null : tier;
     }
 
+    // Exact single-place labels only. A remote role or a list of offices needs separate evidence.
+    private static readonly HashSet<string> ForeignOffices = new(StringComparer.Ordinal)
+    {
+        "LONDON", "LONDRES", "SINGAPORE", "SINGAPURA", "TOKYO", "TOQUIO", "BOGOTA",
+        "TORONTO", "GREATER TORONTO AREA", "WASHINGTON, DC", "NEW YORK", "SAN FRANCISCO",
+        "UNITED STATES", "ESTADOS UNIDOS", "UNITED KINGDOM", "REINO UNIDO", "CANADA",
+        "LISBON", "LISBOA", "MADRID", "BUENOS AIRES", "MEXICO CITY", "BERLIN", "BERLIM"
+    };
+
+    private static bool BrazilianState(string state) => Regex.IsMatch(state,
+        @"^(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$");
+
     public static Result Evaluate(Job job, Editor p)
     {
         var reasons = new List<string>();
@@ -93,7 +105,7 @@ public static class Ranking
         var title = Key(job.Title);
         var seniority = Key(job.Seniority ?? job.Title);
         bool Has(params string[] terms) => terms.Any(x => Contains(seniority, x));
-        var senior = Has("senior", "sr", "principal", "staff", "lead", "manager", "gerente", "diretor", "head");
+        var senior = Has("senior", "sr", "principal", "staff", "lead", "manager", "gerente", "diretor", "diretora", "director", "head");
         var mid = Has("pleno", "mid", "intermediate");
         var junior = Has("junior", "jr", "trainee");
         if (senior) exclusions.Add("Senioridade acima do alvo.");
@@ -149,9 +161,14 @@ public static class Ranking
         else if (hybrid || onsite)
         {
             locationPoints = priority ? 10 : region ? 9 : state ? 6 : null;
-            if (!state && Key(preferences.State).Length == 2 &&
-                Regex.IsMatch(location, @"(?:,| - )\s*(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)$"))
-                exclusions.Add("Estado fora da região permitida.");
+            if (!state && BrazilianState(Key(preferences.State)))
+            {
+                if (ForeignOffices.Contains(location))
+                    exclusions.Add("Local de trabalho presencial ou híbrido identificado fora do Brasil.");
+                else if (location.IndexOfAny(['/', ';', '|']) < 0 &&
+                    BrazilianState(Regex.Split(location, @",| - ")[^1].Trim()))
+                    exclusions.Add("Estado fora da região permitida.");
+            }
         }
         if (locationPoints == null) reasons.Add("Localização ou distância a confirmar.");
         var exception = region || matches.Any(x => Key(x.Key) == Key(p.Salary.ExceptionArea));
@@ -180,7 +197,7 @@ public static class Ranking
         var available = pay.HasValue ? 100 : 85;
         decimal? overall = exclusions.Count == 0 ? earned * 100 / available : null;
         return new(exclusions.Count == 0, exclusions.Count > 0 ? "Fora do alvo" : mid ? "Pleno" :
-            junior ? "Principal" : "Revisar", overall.HasValue ? Band(overall.Value) : "Fora do alvo",
+            junior && area > 0 ? "Principal" : "Revisar", overall.HasValue ? Band(overall.Value) : "Fora do alvo",
             overall, fit.Percent, area, fit, experience, pay, locationPoints, modePoints,
             earned, available, reasons, exclusions, matches.FirstOrDefault().Key);
     }

@@ -11,7 +11,7 @@ test('dashboard distinguishes unavailable metrics from zero', () => {
   const html = render('/')
   expect(html).toContain('<h1>Painel</h1>')
   expect(html.match(/aria-label="Indisponível"/g)).toHaveLength(8)
-  expect(html).toContain('A coleta de vagas ainda está indisponível')
+  expect(html).toContain('Consulte as oportunidades na seção Vagas')
 })
 
 test.each([
