@@ -19,7 +19,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 - [x] JR-008 Import Greenhouse listings
 - [x] JR-009 Import Lever listings with pagination
 - [x] JR-010 Import public Ashby listings
-- [ ] JR-011 Reconcile complete snapshots and deduplicate verified matches
+- [x] JR-011 Reconcile complete snapshots and deduplicate verified matches
 
 ## v0.3.0 · Internal real-job trial
 

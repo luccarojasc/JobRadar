@@ -1,3 +1,4 @@
+import { Profile } from './Profile'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router'
 import { BriefcaseBusiness, ChevronRight, ClipboardList, FileText, Keyboard, Menu, Radar, UserRound, X } from 'lucide-react'
@@ -62,7 +63,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         {sections.map(([path, label, Icon, text]) => <Route key={path} path={path} element={
-          <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
+          path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
             <h2>{path === 'atalhos' ? 'Navegação pelo teclado' : 'Em desenvolvimento'}</h2>
             <p>{text}</p><Link to="/">Voltar ao painel</Link>
           </section></>

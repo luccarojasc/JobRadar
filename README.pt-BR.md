@@ -29,6 +29,8 @@ Após compilar a interface, execute `dotnet run --project desktop` no Windows x6
 
 Use o menu superior para navegar. O tema claro ou escuro fica salvo no SQLite entre sessões. Os indicadores aguardam a implementação da coleta e dos relatórios.
 
+Em **Perfil e modelos**, edite seu perfil, competências e preferências de busca. A pontuação ainda será implementada.
+
 ## Banco local
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.

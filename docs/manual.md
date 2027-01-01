@@ -2,6 +2,12 @@
 
 **Versão interna.** A página inicial informa que a coleta ainda está indisponível. As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
 
+## Perfil e modelos
+
+Preencha os dados que desejar e abra as seções para incluir ou remover itens. Cadastre cada competência uma vez, com grupo e nível de 0 a 5. Se cadastrar áreas, distribua 100% entre elas. Informe valores mensais brutos em reais inteiros, do piso absoluto ao ideal. O salário atual é opcional e independente desses limites.
+
+Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. O perfil fica no SQLite local, sem criptografia própria. As preferências ainda não classificam vagas. Currículos e respostas virão em etapas futuras.
+
 ## Janela para Windows
 
 A janela do JobRadar requer o Microsoft Edge WebView2 Runtime. Ela abre a interface local e inicia a API automaticamente. Links externos de vagas abrem no navegador padrão. Nesta versão interna, fechar a janela encerra o processo. O funcionamento em segundo plano descrito adiante está previsto para uma etapa posterior.

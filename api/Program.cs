@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Profiles;
 using JobRadar.Api.Features.Collection;
 using JobRadar.Api.Features.Appearance;
 using Microsoft.Extensions.FileProviders;
@@ -88,6 +89,7 @@ public partial class Program
         }
         app.MapStatus();
         app.MapTheme();
+        app.MapProfile();
         return app;
     }
 }
