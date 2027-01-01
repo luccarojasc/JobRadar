@@ -20,6 +20,10 @@ npm run build
 npm test
 ```
 
+## Banco local
+
+Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.
+
 ## Fluxo previsto
 
 1. Reunir anúncios públicos e alertas, agrupando publicações duplicadas quando houver confirmação.

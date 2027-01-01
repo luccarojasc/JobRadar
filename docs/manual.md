@@ -2,6 +2,10 @@
 
 **Versão interna.** A página inicial informa que a coleta ainda está indisponível. As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
 
+## Dados locais
+
+Nesta versão interna, a API cria o banco em `%LOCALAPPDATA%\JobRadar\JobRadar.db` no Windows. Mover o executável deixa os dados no computador de origem. O banco não é criptografado e não há cópia de segurança automática. Mantenha a pasta privada.
+
 ## Encontrar uma vaga
 
 No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, área, localização e modalidade. Use a nota geral para ordenar as oportunidades e a nota técnica para conferir os conhecimentos exigidos. Abra a vaga para entender os pontos e conferir quais informações foram estimadas.

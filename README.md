@@ -20,6 +20,10 @@ npm run build
 npm test
 ```
 
+## Local database
+
+Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
+
 ## Planned workflow
 
 1. Collect public openings and subscribed alerts. Group verified duplicate listings under one job.
