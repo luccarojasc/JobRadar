@@ -1,6 +1,6 @@
 # Manual de utilização do JobRadar
 
-**Rascunho de planejamento.** As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
+**Versão interna.** A página inicial informa que a coleta ainda está indisponível. As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
 
 ## Encontrar uma vaga
 

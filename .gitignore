@@ -38,3 +38,4 @@ dist/
 coverage/
 TestResults/
 *.WebView2/
+*Prompt-Desenvolvimento.md
