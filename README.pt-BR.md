@@ -29,7 +29,9 @@ Após compilar a interface, execute `dotnet run --project desktop` no Windows x6
 
 Use o menu superior para navegar. O tema claro ou escuro fica salvo no SQLite entre sessões. Os indicadores aguardam a implementação da coleta e dos relatórios.
 
-Em **Vagas**, filtre os anúncios importados e navegue pelas páginas. Abrir os detalhes registra a primeira leitura. Vagas sem nota aparecem em **Revisar**. Use S para salvar ou D para abrir o descarte. Você pode desfazer em até dez segundos.
+Para testes internos, siga o [roteiro do piloto](docs/pilot.md). Mantenha os dados do teste fora do repositório.
+
+Em **Vagas**, filtre os anúncios importados e navegue pelas páginas. Abrir os detalhes registra a primeira leitura. Vagas sem nota ou de entrada sem área reconhecida aparecem em **Revisar**. Use S para salvar ou D para abrir o descarte. Você pode desfazer em até dez segundos.
 
 Em **Perfil e modelos**, edite seu perfil, competências e preferências de busca. Salvar recalcula as vagas abertas. Consulte a nota em `GET /api/jobs/{id}/score`.
 

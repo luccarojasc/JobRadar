@@ -7,7 +7,7 @@ import { Connection } from './Connection'
 import { Theme } from './Theme'
 
 const sections = [
-  ['vagas', 'Vagas', BriefcaseBusiness, 'A coleta de vagas ainda está indisponível.'],
+  ['vagas', 'Vagas', BriefcaseBusiness, 'Consulte as vagas importadas.'],
   ['preparacao', 'Preparação', FileText, 'Aqui você poderá revisar os materiais das vagas selecionadas.'],
   ['candidaturas', 'Candidaturas', ClipboardList, 'Aqui você poderá acompanhar as etapas de cada candidatura.'],
   ['perfil', 'Perfil e modelos', UserRound, 'Aqui você poderá editar competências, currículos e respostas.'],
@@ -37,8 +37,8 @@ function Dashboard() {
       <h2>Prioridades de hoje</h2>
       <div className="empty">
         <Radar size={42} strokeWidth={1.5} />
-        <h3>A coleta de vagas ainda está indisponível.</h3>
-        <p>Quando houver dados, as vagas prioritárias aparecerão aqui.</p>
+        <h3>Consulte as oportunidades na seção Vagas.</h3>
+        <p>O painel de prioridades ainda está em desenvolvimento.</p>
       </div>
     </section>
   </>

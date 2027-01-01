@@ -29,7 +29,9 @@ After building the web app, run `dotnet run --project desktop` on Windows x64 wi
 
 The top menu switches between sections. The light or dark theme is saved in SQLite across restarts. Dashboard metrics are placeholders until collection and reporting are available.
 
-Open **Vagas** to filter and page through imported jobs. Opening details records the first view. Unscored jobs appear under **Revisar**. Save a job with S or open the discard dialog with D. Undo is available for ten seconds.
+For internal testing, follow the [live pilot checklist](docs/pilot.md). Keep trial data outside the checkout.
+
+Open **Vagas** to filter and page through imported jobs. Opening details records the first view. Unscored jobs and entry-level roles without an area match appear under **Revisar**. Save a job with S or open the discard dialog with D. Undo is available for ten seconds.
 
 Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Saving recalculates open jobs. Inspect the cached breakdown at `GET /api/jobs/{id}/score`.
 

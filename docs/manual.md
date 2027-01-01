@@ -1,6 +1,6 @@
 # Manual de utilização do JobRadar
 
-**Versão interna.** A página inicial informa que a coleta ainda está indisponível. As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
+**Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
 ## Perfil e modelos
 
@@ -20,7 +20,7 @@ Critérios provisórios para revisão no piloto
 
 - Júnior e trainee recebem 5 pontos de senioridade e pleno recebe 3 em uma trilha separada. A duração profissional cobre até 10 pontos, proporcionalmente aos anos exigidos. A estimativa usa a maior duração explícita em anos no campo de experiência. Confira a relevância. Projetos e formação não contam como tempo de emprego.
 - Se a faixa salarial cruzar limites de pontuação ou elegibilidade, a vaga fica para conferência sem o componente salarial.
-- Em sobreposições, prevalece a área com maior peso. Pesos iguais compartilham a posição. O reconhecimento de títulos e regiões é aproximado, sem geocodificação. Revise distâncias e restrições de residência.
+- Em sobreposições, prevalece a área com maior peso. Pesos iguais compartilham a posição. O reconhecimento de títulos e regiões é aproximado, sem geocodificação. Para uma UF configurada, o filtro presencial e híbrido reconhece siglas estaduais e uma lista limitada de locais no exterior. Revise anúncios com várias cidades, distâncias e restrições de residência.
 
 ## Janela para Windows
 
@@ -48,7 +48,7 @@ No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, ár
 
 O indicador ao lado do título identifica vagas ainda não visualizadas. Abrir os detalhes registra a primeira leitura. Use **Ainda não visualizadas** para ocultar as já abertas. A escolha de 10, 20, 25 ou 50 vagas por página fica salva localmente.
 
-**Principal** reúne vagas júnior e trainee. **Pleno** tem sua própria lista. **Revisar** inclui vagas sem nota ou com senioridade desconhecida. **Desenvolvimento** está reservada até o piloto. O histórico mostra o envio confirmado mais recente a outra vaga da mesma empresa.
+**Principal** reúne vagas júnior e trainee com área reconhecida. **Pleno** tem sua própria lista. **Revisar** inclui vagas sem nota, com senioridade desconhecida ou de entrada sem área reconhecida. **Desenvolvimento** está reservada até o piloto. O histórico mostra o envio confirmado mais recente a outra vaga da mesma empresa.
 
 Pressione Ctrl + K para pesquisar. Com o foco no título de uma vaga, use as setas para cima e para baixo, Enter para abrir e Esc para fechar os detalhes. Use S para salvar e D para abrir o descarte.
 

@@ -46,6 +46,37 @@ public class RankingTests
         Assert.Equal(points.HasValue, result.Eligible);
     }
 
+    [Theory]
+    [InlineData("Director of Engineering", "Fora do alvo")]
+    [InlineData("Diretora de Operações", "Fora do alvo")]
+    [InlineData("Design Júnior de Active Directory", "Principal")]
+    [InlineData("Analista de Diretoria", "Revisar")]
+    [InlineData("Analista Júnior", "Revisar")]
+    [InlineData("Design Júnior", "Principal")]
+    public void LeadershipUsesCompleteWords(string title, string track)
+    {
+        var job = Opening();
+        job.Title = title;
+        Assert.Equal(track, Ranking.Evaluate(job, Sample).Track);
+    }
+
+    [Theory]
+    [InlineData("London", "onsite", false)]
+    [InlineData("Londres", "Híbrido", false)]
+    [InlineData("London", "remote", true)]
+    [InlineData("London / Brasil", "hybrid", true)]
+    [InlineData("Example, MG", "hybrid", false)]
+    [InlineData("Example, MG / Brasil", "hybrid", true)]
+    [InlineData("Unknown", "onsite", true)]
+    public void OfficeRestrictionsRespectModeAndAmbiguity(string location, string mode, bool eligible)
+    {
+        var job = Opening();
+        job.BrazilEligible = null;
+        job.Location = location;
+        job.WorkMode = mode;
+        Assert.Equal(eligible, Ranking.Evaluate(job, Sample).Eligible);
+    }
+
     [Fact]
     public void FullScoreAndUnknownPay()
     {
