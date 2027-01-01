@@ -23,6 +23,10 @@ dotnet test -c Release --no-build
 
 Compile a interface como indicado acima. Na raiz do repositório, execute `dotnet run --project api` e abra o endereço `http://127.0.0.1` mostrado no terminal, incluindo a porta. A página consulta `/health` na mesma origem.
 
+## Aplicativo para Windows
+
+Após compilar a interface, execute `dotnet run --project desktop` no Windows x64 com o SDK .NET 10 e o Microsoft Edge WebView2 Runtime. A janela inicia sua própria API local. Fechá-la encerra esta versão interna. A bandeja está prevista para a JR-041.
+
 ## Banco local
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.

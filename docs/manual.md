@@ -2,6 +2,10 @@
 
 **Versão interna.** A página inicial informa que a coleta ainda está indisponível. As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
 
+## Janela para Windows
+
+A janela do JobRadar requer o Microsoft Edge WebView2 Runtime. Ela abre a interface local e inicia a API automaticamente. Links externos de vagas abrem no navegador padrão. Nesta versão interna, fechar a janela encerra o processo. O funcionamento em segundo plano descrito adiante está previsto para uma etapa posterior.
+
 ## Conexão local
 
 Abra o endereço exibido no terminal após iniciar a API. A mensagem **Conectado à API local** confirma a comunicação com o aplicativo. Se a consulta falhar, clique em **Tentar novamente**. Após reiniciar a API, abra o novo endereço, pois a porta pode mudar.

@@ -23,6 +23,10 @@ dotnet test -c Release --no-build
 
 Build the web app first as shown above. From the repository root, run `dotnet run --project api` and open the printed `http://127.0.0.1` address including its port. The page checks `/health` on that same origin.
 
+## Windows desktop
+
+After building the web app, run `dotnet run --project desktop` on Windows x64 with the .NET 10 SDK and Microsoft Edge WebView2 Runtime. The window starts its own loopback API. Closing it stops this development host. Tray support is planned for JR-041.
+
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
