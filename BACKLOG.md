@@ -11,7 +11,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 - [x] JR-003 Connect React to the loopback ASP.NET Core API
 - [x] JR-004 Host the application in WebView2
 - [x] JR-005 Add top navigation, light and dark themes
-- [ ] JR-006 Verify clean startup and persistence after restart
+- [x] JR-006 Verify clean startup and persistence after restart
 
 ## v0.2.0 · Public boards
 

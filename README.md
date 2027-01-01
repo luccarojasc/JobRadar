@@ -33,6 +33,8 @@ The top menu switches between sections. The light or dark theme is saved in SQLi
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
 
+The scheduler uses [public board identifiers](docs/boards.md) for discovery. Provider adapters are still pending.
+
 ## Planned workflow
 
 1. Collect public openings and subscribed alerts. Group verified duplicate listings under one job.
