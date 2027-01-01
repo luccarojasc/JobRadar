@@ -11,7 +11,7 @@ const sections = [
   ['preparacao', 'Preparação', FileText, 'Aqui você poderá revisar os materiais das vagas selecionadas.'],
   ['candidaturas', 'Candidaturas', ClipboardList, 'Aqui você poderá acompanhar as etapas de cada candidatura.'],
   ['perfil', 'Perfil e modelos', UserRound, 'Aqui você poderá editar competências, currículos e respostas.'],
-  ['atalhos', 'Atalhos', Keyboard, 'Em Vagas, Ctrl + K foca a busca. Use as setas para percorrer a lista, Enter para abrir os detalhes e Esc para fechar.'],
+  ['atalhos', 'Atalhos', Keyboard, 'Em Vagas, Ctrl + K foca a busca. Use as setas para percorrer a lista, Enter para abrir os detalhes, S para salvar, D para descartar e Esc para fechar.'],
 ] as const
 
 const metrics = [

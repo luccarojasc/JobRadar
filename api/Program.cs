@@ -20,6 +20,7 @@ public partial class Program
         await using var scope = host.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<JobRadarDb>();
         await db.Database.MigrateAsync();
+        if (scope.ServiceProvider.GetService<DiscardQueue>() is { } queue) await queue.Restore(db);
         await ScoreCache.OnStartup(db);
     }
 
@@ -37,6 +38,8 @@ public partial class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddScoped<JobStore>();
+        builder.Services.AddSingleton<DiscardQueue>();
+        builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscardQueue>());
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(BoardCatalog.Seeds);
         AddCollector<GreenhouseCollector>(Provider.Greenhouse);
@@ -95,6 +98,7 @@ public partial class Program
         app.MapTheme();
         app.MapScores();
         app.MapFeed();
+        app.MapJobActions();
         app.MapProfile();
         return app;
     }

@@ -50,7 +50,13 @@ O indicador ao lado do título identifica vagas ainda não visualizadas. Abrir o
 
 **Principal** reúne vagas júnior e trainee. **Pleno** tem sua própria lista. **Revisar** inclui vagas sem nota ou com senioridade desconhecida. **Desenvolvimento** está reservada até o piloto. O histórico mostra o envio confirmado mais recente a outra vaga da mesma empresa.
 
-Pressione Ctrl + K para pesquisar. Com o foco no título de uma vaga, use as setas para cima e para baixo, Enter para abrir e Esc para fechar os detalhes. As ações de salvar e descartar serão implementadas na próxima etapa.
+Pressione Ctrl + K para pesquisar. Com o foco no título de uma vaga, use as setas para cima e para baixo, Enter para abrir e Esc para fechar os detalhes. Use S para salvar e D para abrir o descarte.
+
+## Salvar e descartar
+
+Clique em **Salvar** na lista ou nos detalhes. A vaga também aparece em **Salvas** e permanece disponível após reiniciar o aplicativo. Salvar não envia uma candidatura.
+
+Clique em **Descartar**, escolha um motivo se desejar e confirme. A vaga sai das listas. Use **Desfazer** em até dez segundos para restaurá-la. Recarregar a tela mantém o prazo original. Após o prazo, o aplicativo remove a descrição, os requisitos, os links e as notas de compatibilidade. O histórico de envio e as anotações pessoais são preservados. Se o aplicativo estiver fechado, a limpeza ocorrerá ao iniciar.
 
 ## Publicações da mesma vaga
 

@@ -1,15 +1,16 @@
+import { Actions, useJobActions, type Act } from './JobActions'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ExternalLink, Search, X } from 'lucide-react'
 
 const filters = { keyword: 'Palavra-chave', company: 'Empresa', area: 'Área', location: 'Localização', mode: 'Modalidade' }
 const empty = { keyword: '', company: '', area: '', location: '', mode: '', unread: false }
-const tracks = ['Principal', 'Pleno', 'Revisar']
+const tracks = ['Principal', 'Pleno', 'Revisar', 'Salvas']
 type Pay = {
   salaryMinMinor?: number | null, salaryMaxMinor?: number | null, currency?: string | null, payPeriod?: string | null,
   grossMonthlyBrlMinCents?: number | null, grossMonthlyBrlMaxCents?: number | null
 }
 type Job = Pay & {
-  id: number, title: string, company: string, area: string | null, mode: string | null,
+  id: number, saved: boolean, title: string, company: string, area: string | null, mode: string | null,
   location: string | null, overallScore: number | null, technicalPercent: number | null, viewed: boolean,
   previous: { title: string, submittedAt: string, closedAt: string | null } | null
 }
@@ -50,7 +51,7 @@ export function external(value: string | null) {
 
 const number = (n: Points, suffix = '') => n == null ? '—' : n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + suffix
 
-function Vacancy({ job, close }: { job: Job, close: () => void }) {
+function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [info, setInfo] = useState<Details>()
   const [failed, setFailed] = useState(false)
@@ -71,6 +72,7 @@ function Vacancy({ job, close }: { job: Job, close: () => void }) {
       <button onClick={close}><X size={16}/>Fechar</button>
     </div>
     <p>{[job.company, job.location, job.mode, salary(job), info?.contract, info?.workLanguage].filter(Boolean).join(' · ')}</p>
+    {info && <Actions job={job} act={act}/>}
     {job.previous && <p className="history">Envio anterior em {new Date(job.previous.submittedAt).toLocaleDateString('pt-BR')} para {job.previous.title}
       {job.previous.closedAt && ' · Vaga encerrada'}</p>}
     {failed ? <p role="alert">Não foi possível abrir esta vaga. Atualize a lista.</p> : !info ? <p>Carregando…</p> :
@@ -105,17 +107,23 @@ export function Feed() {
   const search = useRef<HTMLInputElement>(null)
   const [revision, refresh] = useState(0)
   const [saving, setSaving] = useState(false)
+  const { act, notices, confirming } = useJobActions(id => {
+    returnTo.current = id
+    setBusy(true)
+    setSelected(undefined)
+    refresh(n => n + 1)
+  })
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (event.ctrlKey && event.key.toLowerCase() === 'k' && !selected) {
+      if (event.ctrlKey && event.key.toLowerCase() === 'k' && !selected && !confirming) {
         event.preventDefault()
         search.current?.focus()
       }
     }
     document.addEventListener('keydown', shortcut)
     return () => document.removeEventListener('keydown', shortcut)
-  }, [selected])
+  }, [selected, confirming])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -163,6 +171,7 @@ export function Feed() {
       <div><h1>Vagas</h1><p>Abra uma vaga para consultar os requisitos e a composição da nota.</p></div>
       <button onClick={() => refresh(n => n + 1)} disabled={busy}>Atualizar lista</button>
     </div>
+    {notices}
     <div className="tracks">
       {tracks.map(track => <button key={track} aria-pressed={query.track === track}
         onClick={() => setQuery({ ...query, track, page: 1 })}>{track} {page && (page.counts[track] ?? 0)}</button>)}
@@ -191,6 +200,10 @@ export function Feed() {
               .map(name => <th key={name}>{name}</th>)}</tr></thead>
             <tbody>{page.items.map(job => <tr key={job.id} onClick={() => { if (!busy) setSelected(job) }}>
               <td><button id={'job-' + job.id} disabled={busy} className="job-title" onKeyDown={event => {
+                if (!event.ctrlKey && !event.altKey && !event.metaKey && !event.repeat) {
+                  if (event.key.toLowerCase() === 's') act(job, 'save')
+                  if (event.key.toLowerCase() === 'd') act(job, 'discard')
+                }
                 if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
                 event.preventDefault()
                 const row = event.currentTarget.closest('tr')!
@@ -198,7 +211,7 @@ export function Feed() {
                 next?.querySelector('button')?.focus()
               }}>
                 {!job.viewed && <span aria-label="Não visualizada" role="img" className="unread"/>}{job.title}
-              </button>{job.previous && <small>Há outro envio à empresa</small>}</td>
+              </button>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/></td>
               <td data-label="Empresa">{job.company}</td><td data-label="Área">{job.area || '—'}</td>
               <td data-label="Salário">{salary(job)}</td><td data-label="Modalidade">{job.mode || '—'}</td>
               <td data-label="Localização">{job.location || '—'}</td>
@@ -219,7 +232,11 @@ export function Feed() {
         </div>
       </div>}
     </div>
-    {selected && <Vacancy job={selected} close={() => {
+    {selected && <Vacancy job={selected} act={(job, action) => {
+      setSelected(undefined)
+      refresh(n => n + 1)
+      act(job, action)
+    }} close={() => {
       returnTo.current = selected.id
       setBusy(true)
       setSelected(undefined)

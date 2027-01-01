@@ -11,7 +11,7 @@ public static class FeedEndpoints
     public record Search(string? Keyword, string? Company, string? Area, string? Location,
         string? Mode, string? Track, int Page = 1, bool Unread = false);
     public record Size(int PageSize);
-    private record Candidate(int Id, string Track, string? Area, string? Mode, double? Score, int? PreviousId);
+    private record Candidate(int Id, string Track, string? Area, string? Mode, double? Score, bool Saved, int? PreviousId);
 
     public static void MapFeed(this WebApplication app)
     {
@@ -43,7 +43,7 @@ public static class FeedEndpoints
     private static async Task<IResult> List(Search input, JobRadarDb db, CancellationToken ct)
     {
         var track = input.Track ?? "Principal";
-        if (track is not ("Principal" or "Pleno" or "Revisar" or "Desenvolvimento") ||
+        if (track is not ("Principal" or "Pleno" or "Revisar" or "Desenvolvimento" or "Salvas") ||
             input.Page < 1 || new[] { input.Keyword, input.Company, input.Area, input.Location, input.Mode }
                 .Any(x => x?.Length > 160)) return Results.BadRequest();
 
@@ -64,6 +64,8 @@ public static class FeedEndpoints
                   WHEN 'REMOTE' THEN 'Remoto' WHEN 'REMOTO' THEN 'Remoto'
                   WHEN 'ON-SITE' THEN 'Presencial' WHEN 'ONSITE' THEN 'Presencial'
                   ELSE j.WorkMode END AS Mode,
+                EXISTS(SELECT 1 FROM Applications active WHERE active.JobId=j.Id AND active.SubmittedAt IS NULL
+                    AND (SELECT s.Stage FROM StageChanges s WHERE s.JobId=j.Id ORDER BY s.Id DESC LIMIT 1)='Saved') AS Saved,
                 CAST(j.OverallScore AS REAL) AS Score,
                 (SELECT a.JobId FROM Applications a JOIN Jobs prior ON prior.Id=a.JobId
                  WHERE prior.CompanyId=j.CompanyId AND prior.Id<>j.Id AND a.SubmittedAt IS NOT NULL
@@ -79,6 +81,7 @@ public static class FeedEndpoints
             """);
         var counts = await query.GroupBy(x => x.Track).Select(g => new { Track = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Track, x => x.Count, ct);
+        counts["Salvas"] = await query.CountAsync(x => x.Saved, ct);
         var total = counts.GetValueOrDefault(track);
         var page = Math.Min(input.Page, Math.Max(1, (int)Math.Ceiling(total / (double)size)));
         var rows = from item in query
@@ -88,11 +91,11 @@ public static class FeedEndpoints
                    from other in history.DefaultIfEmpty()
                    join application in db.Applications on item.PreviousId equals application.JobId into submissions
                    from submitted in submissions.DefaultIfEmpty()
-                   where item.Track == track
+                   where track == "Salvas" ? item.Saved : item.Track == track
                    orderby item.Score descending, job.FirstSeenAt descending, job.Id descending
                    select new
                    {
-                       job.Id, job.Title, Company = companyRow.Name, item.Area, item.Mode, job.Location,
+                       job.Id, job.Title, item.Saved, Company = companyRow.Name, item.Area, item.Mode, job.Location,
                        job.OverallScore, job.TechnicalPercent, job.SalaryMinMinor, job.SalaryMaxMinor,
                        job.Currency, job.PayPeriod, job.GrossMonthlyBrlMinCents, job.GrossMonthlyBrlMaxCents,
                        Viewed = job.ViewedAt != null,
