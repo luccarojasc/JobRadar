@@ -1,0 +1,123 @@
+using System.Runtime.Versioning;
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.Identity.Client;
+
+namespace JobRadar.Api.Features.Outlook;
+
+public sealed record MailState(string ClientId, string Account, string Owner, byte[] Cache,
+    Dictionary<string, string> Cursors);
+
+[SupportedOSPlatform("windows")]
+public sealed class WindowsVault(string directory)
+{
+    private readonly string path = Path.Combine(directory, "credentials", "outlook.bin");
+    public bool Exists => File.Exists(path);
+
+    public MailState Read()
+    {
+        var bytes = ProtectedData.Unprotect(File.ReadAllBytes(path), null, DataProtectionScope.CurrentUser);
+        try { return JsonSerializer.Deserialize<MailState>(bytes) ?? throw new InvalidDataException(); }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
+    }
+
+    public void Write(MailState state)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(state);
+        try
+        {
+            File.WriteAllBytes(path + ".tmp", ProtectedData.Protect(bytes, null, DataProtectionScope.CurrentUser));
+            File.Move(path + ".tmp", path, true);
+        }
+        finally { CryptographicOperations.ZeroMemory(bytes); }
+    }
+
+    public void Clear()
+    {
+        File.Delete(path + ".tmp");
+        File.Delete(path);
+    }
+}
+
+public sealed class OutlookSession(string directory, string? clientId, InboxReader reader)
+{
+    private static readonly string[] Scopes = ["https://graph.microsoft.com/Mail.Read", "https://graph.microsoft.com/Mail.Send"];
+    private readonly SemaphoreSlim gate = new(1, 1);
+    private const string Checkpoint = "inbox:diagnostic";
+    private bool Configured => Guid.TryParse(clientId, out var id) && id != Guid.Empty;
+
+    public object Status() => new
+    {
+        supported = OperatingSystem.IsWindows(), configured = Configured,
+        linked = OperatingSystem.IsWindows() && new WindowsVault(directory).Exists
+    };
+
+    public async Task<IResult> Run(string action, string? address, CancellationToken ct)
+    {
+        if (!OperatingSystem.IsWindows()) return Results.StatusCode(503);
+        if (!await gate.WaitAsync(0, ct)) return Results.Conflict();
+        try
+        {
+            var vault = new WindowsVault(directory);
+            if (action == "disconnect")
+            {
+                vault.Clear();
+                return Results.NoContent();
+            }
+            if (!Configured) return Results.StatusCode(503);
+            var app = PublicClientApplicationBuilder.Create(clientId)
+                .WithAuthority(AzureCloudInstance.AzurePublic, AadAuthorityAudience.PersonalMicrosoftAccount)
+                .WithRedirectUri("http://localhost")
+                .Build();
+            byte[]? cache = null;
+            app.UserTokenCache.SetBeforeAccess(args =>
+            {
+                if (cache != null) args.TokenCache.DeserializeMsalV3(cache);
+            });
+            app.UserTokenCache.SetAfterAccess(args =>
+            {
+                if (args.HasStateChanged) cache = args.TokenCache.SerializeMsalV3();
+            });
+            if (action == "connect")
+            {
+                if (vault.Exists) return Results.Conflict();
+                if (!System.Net.Mail.MailAddress.TryCreate(address, out var parsed) ||
+                    parsed.Address != address) return Results.BadRequest();
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeout.CancelAfter(TimeSpan.FromMinutes(5));
+                var auth = await app.AcquireTokenInteractive(Scopes).WithUseEmbeddedWebView(false)
+                    .WithPrompt(Prompt.SelectAccount).ExecuteAsync(timeout.Token);
+                if (!string.Equals(auth.Account.Username, address, StringComparison.OrdinalIgnoreCase))
+                    return Results.BadRequest();
+                vault.Write(new(clientId!, auth.Account.HomeAccountId.Identifier, address,
+                    cache ?? throw new InvalidDataException(), new()));
+                return Results.NoContent();
+            }
+            if (action != "check" || !vault.Exists) return Results.Conflict();
+            var state = vault.Read();
+            if (state.ClientId != clientId) return Results.Conflict();
+            cache = state.Cache;
+            var account = await app.GetAccountAsync(state.Account);
+            if (account == null || !string.Equals(account.Username, state.Owner, StringComparison.OrdinalIgnoreCase))
+                return Results.Unauthorized();
+            var result = await app.AcquireTokenSilent(Scopes, account).ExecuteAsync(ct);
+            if (result.Account.HomeAccountId.Identifier != state.Account) return Results.Unauthorized();
+            var page = await reader.Check(result.AccessToken, state.Owner, state.Cursors.GetValueOrDefault(Checkpoint), ct);
+            state.Cursors[Checkpoint] = page.Cursor;
+            vault.Write(state with { Cache = cache ?? throw new InvalidDataException() });
+            return Results.Ok(new { page.Accepted, page.Ignored, page.More });
+        }
+        catch (MsalUiRequiredException) { return Results.Unauthorized(); }
+        catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
+        {
+            return Results.StatusCode(429);
+        }
+        catch (Exception)
+        {
+            // Provider errors can contain account identifiers, URLs and tokens.
+            return Results.StatusCode(502);
+        }
+        finally { gate.Release(); }
+    }
+}

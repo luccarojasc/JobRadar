@@ -8,6 +8,14 @@ Preencha os dados que desejar e abra as seções para incluir ou remover itens. 
 
 Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. O perfil fica no SQLite local, sem criptografia própria. Currículos e respostas virão em etapas futuras.
 
+## Outlook dedicado
+
+Em **Perfil e modelos**, abra **Outlook**. O recurso exige Windows e o [registro do aplicativo na Microsoft](outlook.md). Informe o endereço principal da conta pessoal dedicada às vagas. Clique em **Conectar com a Microsoft** e confira as permissões no navegador. Digite sua senha somente no site da Microsoft.
+
+As permissões delegadas permitem ler a caixa postal inteira e enviar mensagens. Nesta versão, **Verificar Caixa de Entrada** consulta uma página por vez e mostra somente quantidades. A verificação ignora cópias de relatórios, mensagens próprias e rascunhos. Não envia ou altera mensagens. A importação automática de alertas será implementada nas próximas etapas.
+
+**Desconectar neste dispositivo** remove a sessão protegida e o ponto de retomada local. Para revogar o consentimento, use também as configurações da conta Microsoft.
+
 ## Avaliação de vagas
 
 A API local calcula as notas ao salvar o perfil e ao importar anúncios. O endereço `GET /api/jobs/{id}/score` retorna a versão, a data, os componentes, as inferências e os motivos de exclusão. Sem avaliação, a resposta é 204. Vagas descartadas ficam ocultas.

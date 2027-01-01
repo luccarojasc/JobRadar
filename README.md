@@ -35,6 +35,8 @@ Open **Vagas** to filter and page through imported jobs. Opening details records
 
 Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Saving recalculates open jobs. Inspect the cached breakdown at `GET /api/jobs/{id}/score`.
 
+See [dedicated Outlook setup](docs/outlook.md) for the optional Windows sign-in and manual Inbox check.
+
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.

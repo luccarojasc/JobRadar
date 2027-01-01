@@ -35,6 +35,8 @@ Em **Vagas**, filtre os anúncios importados e navegue pelas páginas. Abrir os 
 
 Em **Perfil e modelos**, edite seu perfil, competências e preferências de busca. Salvar recalcula as vagas abertas. Consulte a nota em `GET /api/jobs/{id}/score`.
 
+Consulte a [configuração do Outlook](docs/outlook.md) para login opcional no Windows e verificação manual da Caixa de Entrada.
+
 ## Banco local
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.
