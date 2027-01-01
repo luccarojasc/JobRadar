@@ -36,6 +36,7 @@ public partial class Program
         builder.Services.AddSingleton(BoardCatalog.Seeds);
         AddCollector<GreenhouseCollector>(Provider.Greenhouse);
         AddCollector<LeverCollector>(Provider.Lever);
+        AddCollector<AshbyCollector>(Provider.Ashby);
 
         void AddCollector<T>(Provider provider) where T : class, IBoardCollector
         {
