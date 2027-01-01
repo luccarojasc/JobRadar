@@ -4,6 +4,7 @@
 
 ### Added
 
+- Loopback health endpoint and standalone React page with Windows build and test checks.
 - Initial English and Brazilian Portuguese project descriptions.
 - Development milestones, task identifiers and a draft user guide.
 - Repository exclusions, editor defaults and a pull request checklist.

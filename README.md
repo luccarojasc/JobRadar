@@ -4,7 +4,21 @@
 
 JobRadar is a planned Windows desktop application for finding jobs, comparing requirements and following applications from discovery to a hiring decision. The applicant reviews the material and submits it on the original platform.
 
-**Project status — planning.** This starter contains documentation and repository settings. The Windows executable is planned for v1.0.0.
+**In development.** The API and web page run independently. The first Windows executable is planned for v1.0.0.
+
+## Verify a clean checkout
+
+Use the .NET 10 SDK specified in global.json and Node.js 24.22.3 x64. From the repository root, run the same checks as CI. The web build includes TypeScript validation.
+
+```sh
+dotnet restore --locked-mode
+dotnet build -c Release --no-restore
+dotnet test -c Release --no-build
+cd web
+npm ci
+npm run build
+npm test
+```
 
 ## Planned workflow
 
