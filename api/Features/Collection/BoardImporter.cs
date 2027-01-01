@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Scoring;
 using JobRadar.Api.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -59,6 +60,7 @@ internal sealed class BoardImporter(IDbContextFactory<JobRadarDb> factory, TimeP
         var retiring = existing.Where(x => !postings.ContainsKey(x.Key))
             .Select(x => x.Value.Listing).ToList();
         foreach (var listing in retiring) listing.ClosedAt = now;
+        var profile = await ScoreCache.Current(db);
         var eligible = false;
         var additions = new List<(Job Job, Listing Listing)>();
         foreach (var (key, row) in postings)
@@ -139,7 +141,12 @@ internal sealed class BoardImporter(IDbContextFactory<JobRadarDb> factory, TimeP
                 job.ScoringVersion = job.BreakdownJson = null;
                 job.ScoredAt = null;
             }
-            eligible |= eligibility?.IsEligible(job) == true;
+            if (profile != null)
+            {
+                var score = ScoreCache.Apply(job, profile, now);
+                eligible |= score.Eligible && score.Area > 0;
+            }
+            else eligible |= eligibility?.IsEligible(job) == true;
         }
 
         await db.SaveChangesAsync(cancellation);

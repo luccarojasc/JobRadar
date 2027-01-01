@@ -4,6 +4,7 @@
 
 ### Added
 
+- Score active jobs against a saved local profile and explain eligibility, technical fit and ranking.
 - Edit a professional profile, skill levels and search preferences locally.
 - Reconcile complete board snapshots, preserve active sources and link verified hiring cycles.
 - Opt-in Ashby import for publicly listed openings with board URL validation.

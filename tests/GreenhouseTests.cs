@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+using JobRadar.Api.Features.Profiles;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Headers;
@@ -53,7 +55,7 @@ public sealed class GreenhouseTests : IDbContextFactory<JobRadarDb>, IDisposable
     public JobRadarDb CreateDbContext()
     {
         var options = new DbContextOptionsBuilder<JobRadarDb>();
-        JobRadarDb.Configure(options, Path.Combine(root.FullName, "test.db"));
+        JobRadarDb.Configure(options, Path.Combine(root.FullName, "JobRadar.db"));
         return new(options.Options);
     }
 
@@ -274,5 +276,28 @@ public sealed class GreenhouseTests : IDbContextFactory<JobRadarDb>, IDisposable
         await ImportAsync();
         using var db = CreateDbContext();
         Assert.Equal(2, db.Jobs.Count());
+    }
+
+    [Fact]
+    public async Task SavedProfileScoresDiscoveryAndUpdatedDescriptions()
+    {
+        await using var app = Program.CreateApp([], dataDirectory: root.FullName);
+        await app.StartAsync();
+        using var local = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };
+        var profile = new Editor(new(), new(), [], [], [], [], [],
+            [new("Build", "Tools", 5)], new() { ["Desenvolvimento de software"] = 100 }, new(), new());
+        (await local.PutAsJsonAsync("/api/profile", profile))
+            .EnsureSuccessStatusCode();
+        Assert.True((await ImportAsync()).HasEligibleOpening);
+        using var db = CreateDbContext();
+        var job = db.Jobs.Single(x => x.Location == "Remote");
+        Assert.Equal(100m, job.TechnicalPercent);
+        Assert.Contains("inferida", job.BreakdownJson);
+        handler.Body = Snapshot.Replace("Build tools", "Maintain tools");
+        await ImportAsync();
+        db.Entry(job).Reload();
+        Assert.Null(job.TechnicalPercent);
+        Assert.NotNull(job.ScoredAt);
+        await app.StopAsync();
     }
 }

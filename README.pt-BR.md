@@ -29,13 +29,13 @@ Após compilar a interface, execute `dotnet run --project desktop` no Windows x6
 
 Use o menu superior para navegar. O tema claro ou escuro fica salvo no SQLite entre sessões. Os indicadores aguardam a implementação da coleta e dos relatórios.
 
-Em **Perfil e modelos**, edite seu perfil, competências e preferências de busca. A pontuação ainda será implementada.
+Em **Perfil e modelos**, edite seu perfil, competências e preferências de busca. Salvar recalcula as vagas abertas. Consulte a nota em `GET /api/jobs/{id}/score`.
 
 ## Banco local
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.
 
-O agendador usa [identificadores públicos](docs/boards.md) para descobrir empresas. Greenhouse, Lever e Ashby ficam desativados por padrão. Para um teste interno, defina `Collection__Greenhouse=true`, `Collection__Lever=true` ou `Collection__Ashby=true` antes de iniciar. Até a integração das regras de elegibilidade, a primeira coleta bem-sucedida encerra a descoberta em cada quadro.
+O agendador usa [identificadores públicos](docs/boards.md) para descobrir empresas. Greenhouse, Lever e Ashby ficam desativados por padrão. Para um teste interno, defina `Collection__Greenhouse=true`, `Collection__Lever=true` ou `Collection__Ashby=true` antes de iniciar. Salve o perfil antes da descoberta. A primeira coleta mantém ativos os quadros com vagas elegíveis em áreas do perfil.
 
 Uma coleta completa encerra os anúncios ausentes apenas no quadro consultado. A vaga continua aberta enquanto houver outra publicação ativa. A identificação usa a requisição no quadro ou o endereço verificado do anúncio.
 
