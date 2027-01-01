@@ -16,7 +16,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 ## v0.2.0 · Public boards
 
 - [x] JR-007 Add a common collector contract, scheduling and a verified board seed list
-- [ ] JR-008 Import Greenhouse listings
+- [x] JR-008 Import Greenhouse listings
 - [ ] JR-009 Import Lever listings with pagination
 - [ ] JR-010 Import public Ashby listings
 - [ ] JR-011 Reconcile complete snapshots and deduplicate verified matches

@@ -78,6 +78,9 @@ public sealed class BoardScheduler(BoardCatalog catalog, IEnumerable<IBoardColle
         else
         {
             var delay = source.LastErrorCode is null ? TimeSpan.FromMinutes(15) : Interval;
+            if (result.Status == RunStatus.BoardNotFound)
+                delay = source.LastErrorCode == nameof(RunStatus.BoardNotFound)
+                    ? TimeSpan.FromDays(7) : TimeSpan.FromDays(1);
             if (result.RetryAfter is TimeSpan retry && retry > delay) delay = retry;
             source.LastErrorCode = result.Status.ToString();
             source.NextRunAt = delay > DateTime.MaxValue - now ? DateTime.MaxValue : now + delay;

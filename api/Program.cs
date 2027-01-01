@@ -34,10 +34,15 @@ public partial class Program
         builder.Services.AddScoped<JobStore>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(BoardCatalog.Seeds);
-        if (builder.Configuration.GetValue<bool>("Collection:Greenhouse"))
+        AddCollector<GreenhouseCollector>(Provider.Greenhouse);
+        AddCollector<LeverCollector>(Provider.Lever);
+
+        void AddCollector<T>(Provider provider) where T : class, IBoardCollector
         {
-            builder.Services.AddHttpClient<IBoardCollector, GreenhouseCollector>(client =>
+            if (!builder.Configuration.GetValue<bool>($"Collection:{provider}")) return;
+            builder.Services.AddHttpClient<IBoardCollector, T>(provider.ToString(), client =>
             {
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("JobRadar/0.2");
                 client.Timeout = TimeSpan.FromSeconds(30);
                 client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
             }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
