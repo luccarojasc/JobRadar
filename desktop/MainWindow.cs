@@ -9,12 +9,16 @@ internal sealed class MainWindow : Form
     private readonly WebView2 view = new() { Dock = DockStyle.Fill, AllowExternalDrop = false };
     private readonly Uri origin;
     private readonly bool smoke;
+    private readonly bool restart;
+    private readonly string directory;
     public int ExitCode { get; private set; } = 1;
 
-    public MainWindow(Uri origin, bool smoke)
+    public MainWindow(Uri origin, string directory, bool smoke, bool restart)
     {
         this.origin = origin;
         this.smoke = smoke;
+        this.restart = restart;
+        this.directory = directory;
         Text = "JobRadar";
         ClientSize = new Size(1100, 720);
         StartPosition = FormStartPosition.CenterScreen;
@@ -26,7 +30,7 @@ internal sealed class MainWindow : Form
     {
         try
         {
-            var profile = Path.Combine(Program.DataDirectory(), "WebView2");
+            var profile = Path.Combine(directory, "WebView2");
             var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
             if (IsDisposed) return;
             await view.EnsureCoreWebView2Async(environment);
@@ -58,17 +62,30 @@ internal sealed class MainWindow : Form
                 return;
             }
 
-            // Verify the actual React-to-API round trip in the Windows runner.
+            var changed = false;
             for (var attempt = 0; attempt < 100; attempt++)
             {
                 await Task.Delay(200);
                 if (IsDisposed) return;
-                if (await core.ExecuteScriptAsync(
-                    "document.querySelector('[role=status]')?.textContent === 'Conectado à API local.'") == "true")
+                var ready = await core.ExecuteScriptAsync("""
+                    document.querySelector('[role=status]')?.textContent === 'Conectado à API local.'
+                      && !!document.querySelector('button.theme:enabled')
+                    """);
+                if (ready != "true") continue;
+
+                var theme = await core.ExecuteScriptAsync("document.documentElement.dataset.theme");
+                if (!restart && !changed)
                 {
-                    ExitCode = 0;
-                    break;
+                    if (theme != "\"light\"") break;
+                    await core.ExecuteScriptAsync("document.querySelector('button.theme').click()");
+                    changed = true;
+                    continue;
                 }
+
+                if (theme == "\"dark\"" && await core.ExecuteScriptAsync(
+                    "document.querySelector('[role=alert]') === null") == "true")
+                    ExitCode = 0;
+                break;
             }
             Close();
         }

@@ -26,13 +26,14 @@ public partial class Program
         return Directory.CreateDirectory(Path.Combine(root, "JobRadar")).FullName;
     }
 
-    public static WebApplication CreateApp(string[] args, string? uiDirectory = null)
+    public static WebApplication CreateApp(string[] args, string? uiDirectory = null,
+        string? dataDirectory = null)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddScoped<JobStore>();
         builder.Services.AddDbContextFactory<JobRadarDb>(options =>
         {
-            JobRadarDb.Configure(options, Path.Combine(DataDirectory(), "JobRadar.db"));
+            JobRadarDb.Configure(options, Path.Combine(dataDirectory ?? DataDirectory(), "JobRadar.db"));
         });
         builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
 

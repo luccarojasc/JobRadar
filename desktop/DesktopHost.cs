@@ -7,7 +7,18 @@ internal static class DesktopHost
     [STAThread]
     public static int Main(string[] args)
     {
-        var smoke = args is ["--smoke-test"];
+        var smoke = args is ["--smoke-test", ..];
+        var restart = false;
+        string? testDirectory = null;
+        if (smoke)
+        {
+            if (args.Length != 3 || !Guid.TryParseExact(args[1], "N", out var id) ||
+                args[2] is not ("first" or "restart")) return 2;
+
+            restart = args[2] == "restart";
+            testDirectory = Path.Combine(Path.GetTempPath(), $"JobRadar-{id:N}");
+            if (Directory.Exists(testDirectory) != restart) return 2;
+        }
         ApplicationConfiguration.Initialize();
         try
         {
@@ -15,12 +26,14 @@ internal static class DesktopHost
                 return Fail("Compile a interface web antes de iniciar o JobRadar.", smoke);
 
             CoreWebView2Environment.GetAvailableBrowserVersionString();
-            var host = Program.CreateApp([]);
+            var directory = testDirectory is null ? Program.DataDirectory() :
+                Directory.CreateDirectory(testDirectory).FullName;
+            var host = Program.CreateApp([], dataDirectory: directory);
             try
             {
                 Program.MigrateAsync(host).GetAwaiter().GetResult();
                 host.StartAsync().GetAwaiter().GetResult();
-                using var window = new MainWindow(new Uri(host.Urls.Single()), smoke);
+                using var window = new MainWindow(new Uri(host.Urls.Single()), directory, smoke, restart);
                 Application.Run(window);
                 return window.ExitCode;
             }
