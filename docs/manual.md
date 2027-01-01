@@ -2,6 +2,10 @@
 
 **Versão interna.** A página inicial informa que a coleta ainda está indisponível. As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
 
+## Conexão local
+
+Abra o endereço exibido no terminal após iniciar a API. A mensagem **Conectado à API local** confirma a comunicação com o aplicativo. Se a consulta falhar, clique em **Tentar novamente**. Após reiniciar a API, abra o novo endereço, pois a porta pode mudar.
+
 ## Dados locais
 
 Nesta versão interna, a API cria o banco em `%LOCALAPPDATA%\JobRadar\JobRadar.db` no Windows. Mover o executável deixa os dados no computador de origem. O banco não é criptografado e não há cópia de segurança automática. Mantenha a pasta privada.

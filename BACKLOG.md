@@ -7,7 +7,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 ## v0.1.0 · Foundation
 
 - [x] JR-001 Initialize the public monorepo, branch checks and build pipeline
-- [ ] JR-002 Create the local data model and migration tests
+- [x] JR-002 Create the local data model and migration tests
 - [ ] JR-003 Connect React to the loopback ASP.NET Core API
 - [ ] JR-004 Host the application in WebView2
 - [ ] JR-005 Add top navigation, light and dark themes

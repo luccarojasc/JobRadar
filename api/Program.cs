@@ -1,3 +1,4 @@
+using Microsoft.Extensions.FileProviders;
 using JobRadar.Api.Persistence;
 using Microsoft.EntityFrameworkCore;
 using JobRadar.Api.Features.Status;
@@ -12,7 +13,7 @@ await host.RunAsync();
 
 public partial class Program
 {
-    public static WebApplication CreateApp(string[] args)
+    public static WebApplication CreateApp(string[] args, string? uiDirectory = null)
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddScoped<JobStore>();
@@ -28,6 +29,32 @@ public partial class Program
         builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
 
         var app = builder.Build();
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            var expected = $"127.0.0.1:{context.Connection.LocalPort}";
+            if (request.Host.Value != expected ||
+                (request.Headers.TryGetValue("Origin", out var origin) && origin != $"http://{expected}"))
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+
+            var headers = context.Response.Headers;
+            headers.ContentSecurityPolicy = "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+            headers.XContentTypeOptions = "nosniff";
+            headers.CacheControl = "no-store";
+            await next(context);
+        });
+
+        uiDirectory ??= Path.Combine(AppContext.BaseDirectory, "ui");
+        if (Directory.Exists(uiDirectory))
+        {
+            var files = new PhysicalFileProvider(uiDirectory);
+            app.Lifetime.ApplicationStopped.Register(files.Dispose);
+            app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
+            app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
+        }
         app.MapStatus();
         return app;
     }
