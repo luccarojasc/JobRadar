@@ -1,0 +1,95 @@
+using System.Diagnostics;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
+
+namespace JobRadar.Desktop;
+
+internal sealed class MainWindow : Form
+{
+    private readonly WebView2 view = new() { Dock = DockStyle.Fill, AllowExternalDrop = false };
+    private readonly Uri origin;
+    private readonly bool smoke;
+    public int ExitCode { get; private set; } = 1;
+
+    public MainWindow(Uri origin, bool smoke)
+    {
+        this.origin = origin;
+        this.smoke = smoke;
+        Text = "JobRadar";
+        ClientSize = new Size(1100, 720);
+        StartPosition = FormStartPosition.CenterScreen;
+        Controls.Add(view);
+        Shown += InitializeAsync;
+    }
+
+    private async void InitializeAsync(object? sender, EventArgs args)
+    {
+        try
+        {
+            var profile = Path.Combine(Program.DataDirectory(), "WebView2");
+            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: profile);
+            if (IsDisposed) return;
+            await view.EnsureCoreWebView2Async(environment);
+            if (IsDisposed) return;
+            var core = view.CoreWebView2;
+            core.Settings.AreHostObjectsAllowed = false;
+            core.Settings.IsWebMessageEnabled = false;
+            core.Settings.AreDefaultContextMenusEnabled = false;
+            core.Settings.AreDevToolsEnabled = false;
+            core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+            core.DownloadStarting += (_, e) => e.Cancel = true;
+            core.FrameNavigationStarting += (_, e) => e.Cancel = true;
+            core.NavigationStarting += (_, e) =>
+            {
+                var destination = Navigation.Decide(origin, e.Uri, e.IsUserInitiated && !e.IsRedirected);
+                e.Cancel = destination != Destination.Local;
+                if (destination == Destination.Browser) OpenBrowser(e.Uri);
+            };
+            core.NewWindowRequested += (_, e) =>
+            {
+                e.Handled = true;
+                if (Navigation.Decide(origin, e.Uri, e.IsUserInitiated) == Destination.Browser)
+                    OpenBrowser(e.Uri);
+            };
+            core.Navigate(origin.AbsoluteUri);
+            if (!smoke)
+            {
+                ExitCode = 0;
+                return;
+            }
+
+            // Verify the actual React-to-API round trip in the Windows runner.
+            for (var attempt = 0; attempt < 100; attempt++)
+            {
+                await Task.Delay(200);
+                if (IsDisposed) return;
+                if (await core.ExecuteScriptAsync(
+                    "document.querySelector('[role=status]')?.textContent === 'Conectado à API local.'") == "true")
+                {
+                    ExitCode = 0;
+                    break;
+                }
+            }
+            Close();
+        }
+        catch (Exception)
+        {
+            if (IsDisposed) return;
+            if (!smoke) MessageBox.Show(this, "Falha ao carregar a janela. Verifique o WebView2 Runtime.", Text);
+            Close();
+        }
+    }
+
+    private void OpenBrowser(string target)
+    {
+        if (smoke) return;
+        try
+        {
+            Process.Start(new ProcessStartInfo(new Uri(target).AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show(this, "Não foi possível abrir o navegador padrão.", Text);
+        }
+    }
+}

@@ -2,6 +2,9 @@
   <Folder Name="/api/">
     <Project Path="api/JobRadar.Api.csproj" />
   </Folder>
+  <Folder Name="/desktop/">
+    <Project Path="desktop/JobRadar.Desktop.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/JobRadar.Tests.csproj" />
   </Folder>

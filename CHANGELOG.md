@@ -4,6 +4,7 @@
 
 ### Added
 
+- Windows WebView2 host with local navigation restrictions and a desktop smoke test.
 - Same-origin React and API hosting with connection status and retry.
 - Local SQLite schema, transactional application tracking and retention rules with migration tests.
 - Loopback health endpoint and standalone React page with Windows build and test checks.
