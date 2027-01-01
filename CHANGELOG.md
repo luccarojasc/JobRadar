@@ -4,6 +4,7 @@
 
 ### Added
 
+- Opt-in Greenhouse importer with transactional updates and snapshot validation.
 - Board collector contract, initial discovery catalog and persistent scheduling with provider cooldowns.
 - Isolated startup and restart checks for desktop preferences and application history.
 - Responsive navigation and persistent light and dark themes.

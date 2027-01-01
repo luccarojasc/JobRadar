@@ -33,7 +33,7 @@ Use o menu superior para navegar. O tema claro ou escuro fica salvo no SQLite en
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.
 
-O agendador usa [identificadores públicos](docs/boards.md) para descobrir empresas. A integração de cada plataforma ainda está pendente.
+O agendador usa [identificadores públicos](docs/boards.md) para descobrir empresas. O Greenhouse fica desativado por padrão. Para um teste interno, defina `Collection__Greenhouse=true` antes de iniciar. Até a integração das regras de elegibilidade, a primeira coleta bem-sucedida encerra a descoberta em cada quadro.
 
 ## Fluxo previsto
 

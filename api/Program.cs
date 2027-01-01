@@ -34,6 +34,17 @@ public partial class Program
         builder.Services.AddScoped<JobStore>();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(BoardCatalog.Seeds);
+        if (builder.Configuration.GetValue<bool>("Collection:Greenhouse"))
+        {
+            builder.Services.AddHttpClient<IBoardCollector, GreenhouseCollector>(client =>
+            {
+                client.Timeout = TimeSpan.FromSeconds(30);
+                client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
+            }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false, UseCookies = false
+            });
+        }
         builder.Services.AddSingleton<BoardScheduler>();
         builder.Services.AddHostedService<CollectionWorker>();
         builder.Services.AddDbContextFactory<JobRadarDb>(options =>

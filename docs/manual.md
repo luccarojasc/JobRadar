@@ -18,6 +18,10 @@ Use o menu superior para mudar de seção. Em janelas estreitas, selecione **Men
 
 Nesta versão interna, a API cria o banco em `%LOCALAPPDATA%\JobRadar\JobRadar.db` no Windows. Mover o executável deixa os dados no computador de origem. O banco não é criptografado e não há cópia de segurança automática. Mantenha a pasta privada.
 
+## Coleta interna
+
+A importação do Greenhouse está disponível para testes de desenvolvimento. Ela fica desativada por padrão. A lista de vagas ainda não exibe os anúncios importados.
+
 ## Encontrar uma vaga
 
 No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, área, localização e modalidade. Use a nota geral para ordenar as oportunidades e a nota técnica para conferir os conhecimentos exigidos. Abra a vaga para entender os pontos e conferir quais informações foram estimadas.
