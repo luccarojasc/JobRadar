@@ -68,6 +68,7 @@ public sealed class Listing
     public int JobId { get; set; }
     public int SourceId { get; set; }
     public required string ExternalKey { get; set; }
+    public string? RequisitionKey { get; set; }
     public string? OriginalUrl { get; set; }
     public DateTime? PublishedAt { get; set; }
     public required DateTime FirstSeenAt { get; set; }

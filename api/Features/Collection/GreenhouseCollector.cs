@@ -21,6 +21,8 @@ public sealed class GreenhouseCollector(HttpClient client, IDbContextFactory<Job
     private sealed record Metadata(int? Total);
     private sealed record Location(string? Name);
     private sealed record Posting(long Id, string? Title, Location? Location, string? Content,
+        [property: JsonPropertyName("internal_job_id")] long? InternalId,
+        [property: JsonPropertyName("absolute_url")] string? AbsoluteUrl,
         [property: JsonPropertyName("company_name")] string? CompanyName,
         [property: JsonPropertyName("first_published")] DateTimeOffset? Published);
     private sealed record Snapshot(Posting?[]? Jobs, Metadata? Meta);
@@ -58,13 +60,30 @@ public sealed class GreenhouseCollector(HttpClient client, IDbContextFactory<Job
             if (row is null || row.Id <= 0 || string.IsNullOrWhiteSpace(row.Title))
                 return new(RunStatus.Partial);
             var key = row.Id.ToString(CultureInfo.InvariantCulture);
-            var link = $"https://job-boards.greenhouse.io/{board.Identifier}/jobs/{key}";
+            var link = PublicPostingUrl(row.AbsoluteUrl) ?? $"https://job-boards.greenhouse.io/{board.Identifier}/jobs/{key}";
             if (!postings.TryAdd(key, new(row.Title.Trim(), link, Clean(row.CompanyName),
-                Clean(row.Location?.Name), PlainText(row.Content), row.Published?.UtcDateTime)))
+                Clean(row.Location?.Name), PlainText(row.Content), row.Published?.UtcDateTime,
+                RequisitionKey: row.InternalId > 0 ? $"{board.Key}:{row.InternalId}" : null)))
                 return new(RunStatus.Partial);
         }
 
         return await new BoardImporter(factory, clock, eligibility).ImportAsync(board, postings, cancellation);
+    }
+
+    // Only use public, posting-specific routes. Never match on a generic careers page.
+    private static string? PublicPostingUrl(string? value)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) || uri.Scheme != "https" ||
+            !uri.IsDefaultPort || uri.UserInfo.Length != 0) return null;
+        var parts = uri.AbsolutePath.Trim('/').Split('/');
+        if (!Regex.IsMatch(parts[0], @"\A[a-zA-Z0-9_-]{1,100}\z")) return null;
+        if (uri.Host is "jobs.lever.co" or "jobs.ashbyhq.com" && parts.Length == 2 &&
+            Guid.TryParseExact(parts[1], "D", out var id) && id != Guid.Empty)
+            return $"https://{uri.Host}/{parts[0]}/{id:D}";
+        if (uri.Host is "boards.greenhouse.io" or "job-boards.greenhouse.io" &&
+            parts.Length == 3 && parts[1] == "jobs" && long.TryParse(parts[2], out var number) && number > 0)
+            return $"https://job-boards.greenhouse.io/{parts[0]}/jobs/{number}";
+        return null;
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

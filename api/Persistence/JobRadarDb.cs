@@ -54,6 +54,8 @@ public sealed class JobRadarDb(DbContextOptions<JobRadarDb> options) : DbContext
         var listings = model.Entity<Listing>();
         listings.HasOne<Job>().WithMany().HasForeignKey(x => x.JobId);
         listings.HasOne<Source>().WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.Restrict);
+        listings.HasIndex(x => x.RequisitionKey);
+        listings.HasIndex(x => x.OriginalUrl);
         listings.HasIndex(x => new { x.SourceId, x.ExternalKey }).IsUnique().HasFilter("ClosedAt IS NULL");
 
         var applications = model.Entity<Application>();
