@@ -4,6 +4,7 @@
 
 ### Added
 
+- Board collector contract, initial discovery catalog and persistent scheduling with provider cooldowns.
 - Isolated startup and restart checks for desktop preferences and application history.
 - Responsive navigation and persistent light and dark themes.
 - Windows WebView2 host with local navigation restrictions and a desktop smoke test.

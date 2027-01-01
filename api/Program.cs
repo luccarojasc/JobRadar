@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Collection;
 using JobRadar.Api.Features.Appearance;
 using Microsoft.Extensions.FileProviders;
 using JobRadar.Api.Persistence;
@@ -31,6 +32,10 @@ public partial class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddScoped<JobStore>();
+        builder.Services.AddSingleton(TimeProvider.System);
+        builder.Services.AddSingleton(BoardCatalog.Seeds);
+        builder.Services.AddSingleton<BoardScheduler>();
+        builder.Services.AddHostedService<CollectionWorker>();
         builder.Services.AddDbContextFactory<JobRadarDb>(options =>
         {
             JobRadarDb.Configure(options, Path.Combine(dataDirectory ?? DataDirectory(), "JobRadar.db"));
