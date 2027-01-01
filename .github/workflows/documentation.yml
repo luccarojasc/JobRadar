@@ -1,0 +1,38 @@
+name: Repository checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check documentation links and task IDs
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          for name in ['README.md', 'README.pt-BR.md', 'BACKLOG.md', 'CHANGELOG.md', 'docs/manual.md']:
+              doc = Path(name)
+              text = doc.read_text(encoding='utf-8')
+              if not text.strip():
+                  raise SystemExit(f'Empty document: {doc}')
+              for href in re.findall(r'\]\(([^)]+)\)', text):
+                  if href.startswith(('https:', 'http:', 'mailto:', '#')):
+                      continue
+                  if not (doc.parent / href.split('#')[0]).exists():
+                      raise SystemExit(f'Broken link in {doc}: {href}')
+          ids = re.findall(r'^- \[[ xX]\] (JR-\d+)\b', Path('BACKLOG.md').read_text(), re.M)
+          if not ids or len(ids) != len(set(ids)):
+              raise SystemExit('Expected a backlog with unique task IDs')
+          print(f'Validated documents and {len(ids)} tasks')
+          PY
