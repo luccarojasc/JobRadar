@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Appearance;
 using Microsoft.Extensions.FileProviders;
 using JobRadar.Api.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -63,6 +64,7 @@ public partial class Program
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
         app.MapStatus();
+        app.MapTheme();
         return app;
     }
 }

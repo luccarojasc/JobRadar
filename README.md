@@ -27,6 +27,8 @@ Build the web app first as shown above. From the repository root, run `dotnet ru
 
 After building the web app, run `dotnet run --project desktop` on Windows x64 with the .NET 10 SDK and Microsoft Edge WebView2 Runtime. The window starts its own loopback API. Closing it stops this development host. Tray support is planned for JR-041.
 
+The top menu switches between sections. The light or dark theme is saved in SQLite across restarts. Dashboard metrics are placeholders until collection and reporting are available.
+
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.

@@ -10,6 +10,10 @@ A janela do JobRadar requer o Microsoft Edge WebView2 Runtime. Ela abre a interf
 
 Abra o endereço exibido no terminal após iniciar a API. A mensagem **Conectado à API local** confirma a comunicação com o aplicativo. Se a consulta falhar, clique em **Tentar novamente**. Após reiniciar a API, abra o novo endereço, pois a porta pode mudar.
 
+## Navegação e aparência
+
+Use o menu superior para mudar de seção. Em janelas estreitas, selecione **Menu** para ver as opções. Escolha **Tema escuro** ou **Tema claro** para mudar a aparência. A preferência fica salva neste computador. Um traço no painel indica um valor ainda indisponível.
+
 ## Dados locais
 
 Nesta versão interna, a API cria o banco em `%LOCALAPPDATA%\JobRadar\JobRadar.db` no Windows. Mover o executável deixa os dados no computador de origem. O banco não é criptografado e não há cópia de segurança automática. Mantenha a pasta privada.
