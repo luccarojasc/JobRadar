@@ -35,6 +35,8 @@ Run `dotnet run --project api` to apply EF Core migrations before the API starts
 
 The scheduler uses [public board identifiers](docs/boards.md) for discovery. Greenhouse, Lever and Ashby are off by default. For an internal probe, set `Collection__Greenhouse=true`, `Collection__Lever=true` or `Collection__Ashby=true` before launch. Until eligibility rules are registered, successful discovery runs once per board.
 
+A complete board import closes missing listings only in that board. Jobs stay open while another publication is active. Matching uses scoped requisition IDs or verified posting URLs.
+
 ## Planned workflow
 
 1. Collect public openings and subscribed alerts. Group verified duplicate listings under one job.

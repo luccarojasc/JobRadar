@@ -195,4 +195,26 @@ public sealed class PersistenceTests : IDbContextFactory<JobRadarDb>, IDisposabl
         Assert.Equal(2, db.Sources.Count());
         Assert.Equal(2, db.Companies.Count());
     }
+
+    [Fact]
+    public async Task IdentityMigrationPreservesEarlierListings()
+    {
+        var builder = new DbContextOptionsBuilder<JobRadarDb>();
+        JobRadarDb.Configure(builder, Path.Combine(directory.FullName, "upgrade.db"));
+        await using var db = new JobRadarDb(builder.Options);
+        await db.Database.MigrateAsync("20270101151118_Initial");
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO Companies(Id, Name) VALUES(1, 'Example');
+            INSERT INTO Sources(Id, SourceKey, Kind, Enabled) VALUES(1, 'example', 'Lever', 1);
+            INSERT INTO Jobs(Id, CompanyId, Title, FirstSeenAt, Note)
+                VALUES(1, 1, 'Role', '2025-01-01', 'Keep');
+            INSERT INTO Listings(JobId, SourceId, ExternalKey, FirstSeenAt, LastSeenAt)
+                VALUES(1, 1, 'original', '2025-01-01', '2025-01-01');
+            """);
+        await db.Database.MigrateAsync();
+        var listing = await db.Listings.SingleAsync();
+        Assert.Equal("original", listing.ExternalKey);
+        Assert.Null(listing.RequisitionKey);
+        Assert.Equal("Keep", (await db.Jobs.SingleAsync()).Note);
+    }
 }

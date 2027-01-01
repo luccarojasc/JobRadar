@@ -227,12 +227,19 @@ namespace JobRadar.Api.Persistence.Migrations
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("RequisitionKey")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("SourceId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
                     b.HasIndex("JobId");
+
+                    b.HasIndex("OriginalUrl");
+
+                    b.HasIndex("RequisitionKey");
 
                     b.HasIndex("SourceId", "ExternalKey")
                         .IsUnique()

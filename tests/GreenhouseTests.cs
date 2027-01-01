@@ -157,4 +157,122 @@ public sealed class GreenhouseTests : IDbContextFactory<JobRadarDb>, IDisposable
         Assert.Empty(db.Jobs);
         Assert.Empty(db.Companies);
     }
+
+    private const string EmptyBoard = """{"meta":{"total":0},"jobs":[]}""";
+    private const string SinglePosting = """
+        {"meta":{"total":1},"jobs":[{"id":21,"internal_job_id":100,"title":"Developer"}]}
+        """;
+
+    [Fact]
+    public async Task ClosesOnlyAfterTheLastSourceAndKeepsSubmission()
+    {
+        const string link = "https://jobs.lever.co/example/00000000-0000-0000-0000-000000000001";
+        using var db = CreateDbContext();
+        var other = new Source { SourceKey = "Lever:example", Kind = "Lever", Enabled = true };
+        var company = new Company { Name = "Example" };
+        db.AddRange(other, company);
+        await db.SaveChangesAsync();
+        var now = DateTime.UtcNow;
+        var job = new Job { CompanyId = company.Id, FirstSeenAt = now, Title = "Developer", Note = "Keep" };
+        db.Jobs.Add(job);
+        await db.SaveChangesAsync();
+        db.Listings.Add(new Listing { JobId = job.Id, SourceId = other.Id, ExternalKey = "one",
+            OriginalUrl = link, FirstSeenAt = now, LastSeenAt = now });
+        await db.SaveChangesAsync();
+        var store = new JobStore(this);
+        await store.TrackAsync(job.Id, now);
+        await store.ConfirmAsync(job.Id, now);
+        handler.Body = SinglePosting.Replace(":21,", $$""":21,"absolute_url":"{{link}}?ref=test",""");
+        await ImportAsync();
+        Assert.Single(db.Jobs);
+        Assert.Equal(2, db.Listings.Count(l => l.JobId == job.Id && l.ClosedAt == null));
+        handler.Body = EmptyBoard;
+        await ImportAsync();
+        db.Entry(job).Reload();
+        Assert.Null(job.ClosedAt);
+        Assert.Equal(other.Id, db.Listings.Single(l => l.ClosedAt == null).SourceId);
+        Assert.Equal("Keep", job.Note);
+        Assert.Equal(now, db.Applications.Single().SubmittedAt);
+        Assert.Equal(2, db.StageChanges.Count());
+    }
+
+    [Fact]
+    public async Task SameRequisitionSurvivesReplacementOfTheListing()
+    {
+        handler.Body = SinglePosting;
+        await ImportAsync();
+        handler.Body = SinglePosting.Replace(":21,", ":22,");
+        await ImportAsync();
+        using var db = CreateDbContext();
+        Assert.Null(db.Jobs.Single().ClosedAt);
+        Assert.NotNull(db.Listings.Single(l => l.ExternalKey == "21").ClosedAt);
+        Assert.Null(db.Listings.Single(l => l.ExternalKey == "22").ClosedAt);
+        Assert.EndsWith("/22", db.Jobs.Single().ApplyUrl);
+    }
+
+    [Fact]
+    public async Task ReappearanceAloneDoesNotCreateANewCycle()
+    {
+        handler.Body = SinglePosting;
+        await ImportAsync();
+        handler.Body = EmptyBoard;
+        await ImportAsync();
+        using var db = CreateDbContext();
+        var closed = db.Jobs.AsNoTracking().Single().ClosedAt;
+        Assert.NotNull(closed);
+        await ImportAsync();
+        Assert.Equal(closed, db.Jobs.AsNoTracking().Single().ClosedAt);
+        handler.Body = SinglePosting;
+        await ImportAsync();
+        Assert.Null(db.Jobs.Single().ClosedAt);
+        Assert.Single(db.Listings, l => l.ClosedAt == null);
+    }
+
+    [Fact]
+    public async Task DifferentRequisitionLinksNewCycleWithoutInheritingSubmission()
+    {
+        handler.Body = SinglePosting;
+        await ImportAsync();
+        using var db = CreateDbContext();
+        var id = db.Jobs.Single().Id;
+        var store = new JobStore(this);
+        await store.TrackAsync(id, DateTime.UtcNow);
+        await store.ConfirmAsync(id, DateTime.UtcNow);
+        handler.Body = SinglePosting.Replace(":100,", ":200,");
+        await ImportAsync();
+        db.ChangeTracker.Clear();
+        Assert.NotNull(db.Jobs.Single(j => j.Id == id).ClosedAt);
+        Assert.Equal(id, db.Jobs.Single(j => j.ClosedAt == null).PreviousJobId);
+        Assert.Equal(id, db.Applications.Single().JobId);
+        Assert.Single(db.Listings, l => l.ClosedAt == null);
+    }
+
+    [Fact]
+    public async Task FailedReplacementRollsBackClosure()
+    {
+        handler.Body = SinglePosting;
+        await ImportAsync();
+        using var db = CreateDbContext();
+        db.Database.ExecuteSqlRaw("""
+            CREATE TRIGGER RejectListing BEFORE INSERT ON Listings
+            BEGIN SELECT RAISE(ABORT, 'test'); END;
+            """);
+        handler.Body = SinglePosting.Replace(":21,", ":22,");
+        await Assert.ThrowsAsync<DbUpdateException>(() => ImportAsync());
+        Assert.Null(db.Jobs.Single().ClosedAt);
+        Assert.Null(db.Listings.Single().ClosedAt);
+    }
+
+    [Fact]
+    public async Task ConflictingRequisitionsStaySeparateEvenWithTheSameLink()
+    {
+        handler.Body = """
+            {"meta":{"total":2},"jobs":[
+              {"id":1,"title":"Developer","internal_job_id":10,"absolute_url":"https://job-boards.greenhouse.io/example/jobs/1"},
+              {"id":2,"title":"Developer","internal_job_id":20,"absolute_url":"https://job-boards.greenhouse.io/example/jobs/1"}]}
+            """;
+        await ImportAsync();
+        using var db = CreateDbContext();
+        Assert.Equal(2, db.Jobs.Count());
+    }
 }

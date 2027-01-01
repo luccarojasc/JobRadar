@@ -35,6 +35,8 @@ Execute `dotnet run --project api` para aplicar as migrações do EF Core antes 
 
 O agendador usa [identificadores públicos](docs/boards.md) para descobrir empresas. Greenhouse, Lever e Ashby ficam desativados por padrão. Para um teste interno, defina `Collection__Greenhouse=true`, `Collection__Lever=true` ou `Collection__Ashby=true` antes de iniciar. Até a integração das regras de elegibilidade, a primeira coleta bem-sucedida encerra a descoberta em cada quadro.
 
+Uma coleta completa encerra os anúncios ausentes apenas no quadro consultado. A vaga continua aberta enquanto houver outra publicação ativa. A identificação usa a requisição no quadro ou o endereço verificado do anúncio.
+
 ## Fluxo previsto
 
 1. Reunir anúncios públicos e alertas, agrupando publicações duplicadas quando houver confirmação.

@@ -28,6 +28,10 @@ No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, ár
 
 O indicador ao lado do título identifica vagas ainda não visualizadas. Se descartar uma oportunidade por engano, selecione **Desfazer** em até dez segundos.
 
+## Publicações da mesma vaga
+
+O JobRadar agrupa anúncios quando identifica a mesma requisição ou o mesmo link de vaga. Em caso de dúvida, mantém os anúncios separados. Uma coleta incompleta preserva as vagas anteriores. O encerramento da última publicação mantém o histórico da candidatura e não indica reprovação.
+
 ## Preparar materiais
 
 Selecione uma ou mais vagas e abra **Preparação**. Confira idioma, modelo, resumo e competências. Revise a versão de uma página. A carta de apresentação só será preparada quando o anúncio exigir. Confira os dados antes de copiar qualquer resposta.
