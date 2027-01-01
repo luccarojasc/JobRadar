@@ -33,7 +33,7 @@ The top menu switches between sections. The light or dark theme is saved in SQLi
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
 
-The scheduler uses [public board identifiers](docs/boards.md) for discovery. Greenhouse is off by default. For an internal probe, set `Collection__Greenhouse=true` before launch. Until eligibility rules are registered, successful discovery runs once per board.
+The scheduler uses [public board identifiers](docs/boards.md) for discovery. Greenhouse and Lever are off by default. For an internal probe, set `Collection__Greenhouse=true` or `Collection__Lever=true` before launch. Until eligibility rules are registered, successful discovery runs once per board.
 
 ## Planned workflow
 

@@ -20,7 +20,7 @@ public sealed record BoardCatalog(IReadOnlyList<Board> Boards)
     ]);
 }
 
-public enum RunStatus { Complete, Partial, Failed, RateLimited }
+public enum RunStatus { Complete, Partial, Failed, RateLimited, BoardNotFound }
 
 public sealed record CollectionResult(RunStatus Status, bool HasEligibleOpening = false,
     string? Cursor = null, TimeSpan? RetryAfter = null);
