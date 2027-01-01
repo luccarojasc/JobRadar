@@ -1,0 +1,27 @@
+# Manual de utilização do JobRadar
+
+**Rascunho de planejamento.** As telas e operações descritas são previstas para o aplicativo. A instalação será documentada após a validação da distribuição para Windows.
+
+## Encontrar uma vaga
+
+No painel, abra **Vagas**. Pesquise uma palavra-chave ou filtre por empresa, área, localização e modalidade. Use a nota geral para ordenar as oportunidades e a nota técnica para conferir os conhecimentos exigidos. Abra a vaga para entender os pontos e conferir quais informações foram estimadas.
+
+O indicador ao lado do título identifica vagas ainda não visualizadas. Se descartar uma oportunidade por engano, selecione **Desfazer** em até dez segundos.
+
+## Preparar materiais
+
+Selecione uma ou mais vagas e abra **Preparação**. Confira idioma, modelo, resumo e competências. Revise a versão de uma página. A carta de apresentação só será preparada quando o anúncio exigir. Confira os dados antes de copiar qualquer resposta.
+
+## Enviar e acompanhar
+
+Abra o formulário externo. Depois de enviar no site, confirme o envio no JobRadar. Preparar um currículo por si só não registra candidatura enviada. O histórico mantém o processo e suas etapas, sem anexar cópias de currículos ou respostas finais.
+
+Em **Candidaturas**, arraste o cartão para a coluna desejada e solte sobre a etapa correspondente. Abra o cartão para consultar ou editar uma anotação. A etapa **Sem retorno** é manual.
+
+## Preservar dados
+
+Faça uma exportação privada antes de mudar de computador. O CSV serve para consultar as listas em uma planilha. A migração completa usa uma exportação específica. Não há backup automático. Ao mudar de dispositivo, conecte o e-mail novamente.
+
+## Encerrar
+
+Fechar a janela mantém as coletas em segundo plano. Para interrompê-las, escolha **Sair** no ícone da bandeja do Windows.
