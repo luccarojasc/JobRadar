@@ -4,6 +4,7 @@
 
 ### Added
 
+- Opt-in Ashby import for publicly listed openings with board URL validation.
 - Paginated Lever imports and delayed retries for unavailable job boards.
 - Opt-in Greenhouse importer with transactional updates and snapshot validation.
 - Board collector contract, initial discovery catalog and persistent scheduling with provider cooldowns.

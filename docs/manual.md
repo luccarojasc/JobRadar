@@ -20,7 +20,7 @@ Nesta versão interna, a API cria o banco em `%LOCALAPPDATA%\JobRadar\JobRadar.d
 
 ## Coleta interna
 
-A importação do Greenhouse e do Lever está disponível para testes de desenvolvimento. Ela fica desativada por padrão. A lista de vagas ainda não exibe os anúncios importados.
+A importação do Greenhouse, do Lever e do Ashby está disponível para testes de desenvolvimento. Ela fica desativada por padrão. A lista de vagas ainda não exibe os anúncios importados.
 
 ## Encontrar uma vaga
 
