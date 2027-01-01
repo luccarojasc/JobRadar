@@ -137,3 +137,17 @@ footer { border-top: 1px solid var(--line); padding: 16px 0; }
   .feed td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; }
   .paging { border-top: 1px solid var(--line); }
 }
+
+.job-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.job-actions button { gap: 4px; padding: 5px 6px; color: var(--accent); background: transparent; font-size: 13px; }
+.job-actions button:last-child { color: var(--muted); }
+.job-actions button:hover { background: var(--bg); text-decoration: underline; }
+.discard { width: min(92%,510px); }
+.discard fieldset { margin-block: 20px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit,minmax(175px,1fr)); }
+.discard legend { font-weight: 600; margin-bottom: 12px; }
+.discard label { background: var(--bg); padding: 10px; border-radius: 8px; cursor: pointer; }
+.undo { position: fixed; bottom: 18px; right: 4%; z-index: 3; width: min(92%,520px); max-height: 45vh; overflow: auto; }
+.undo > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px;
+  background: var(--header); color: white; border: 1px solid #476483; border-radius: 12px; margin-top: 6px; }
+.undo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.undo button { flex-shrink: 0; color: #77ecd4; }
