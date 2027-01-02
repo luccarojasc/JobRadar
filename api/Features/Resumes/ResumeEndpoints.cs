@@ -8,6 +8,7 @@ public static class ResumeEndpoints
 {
     public record Selection(string Area, string Language);
     public record Draft(string Area, string Language, string Latex, string? Revision);
+    public record ReviewInput(int JobId, string Area, string Language, bool FocusSkills = false);
     private record Content(string Latex);
 
     public static void MapResumes(this WebApplication app)
@@ -17,6 +18,7 @@ public static class ResumeEndpoints
             await db.ResumeBases.OrderBy(r => r.Area).ThenBy(r => r.Language)
                 .Select(r => new { r.Area, r.Language, Revision = r.TemplateKey }).ToArrayAsync(ct));
         group.MapPost("/select", Select);
+        group.MapPost("/review", Review);
         group.MapPut("/", Save);
         group.MapDelete("/{revision:guid}", async (Guid revision, JobRadarDb db, CancellationToken ct) =>
         {
@@ -54,6 +56,23 @@ public static class ResumeEndpoints
         if (row == null) return Results.NotFound();
         var content = JsonSerializer.Deserialize<Content>(row.BaseContentJson)!;
         return Results.Ok(new Draft(row.Area, row.Language, content.Latex, row.TemplateKey));
+    }
+
+    private static async Task<IResult> Review(ReviewInput input, JobRadarDb db, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(input.Area) || input.Area.Length > 100 ||
+            Language(input.Language) is not { } language) return Results.BadRequest();
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var job = await db.Jobs.AsNoTracking().Where(j => j.Id == input.JobId && j.DiscardedAt == null &&
+            j.ClosedAt == null).Select(j => new { j.Title, j.Description }).SingleOrDefaultAsync(ct);
+        if (job == null) return Results.NotFound();
+        var row = await Find(db, input.Area, language, ct);
+        if (row == null) return Results.Conflict();
+        var original = JsonSerializer.Deserialize<Content>(row.BaseContentJson)!.Latex;
+        var preview = ResumeReview.Build(original, job.Title + " " + job.Description, input.FocusSkills);
+        if (preview == null) return Results.UnprocessableEntity();
+        return Results.Ok(new { row.Area, row.Language, revision = row.TemplateKey, original,
+            preview.Latex, preview.Changes });
     }
 
     private static async Task<IResult> Save(Draft input, JobRadarDb db, CancellationToken ct)

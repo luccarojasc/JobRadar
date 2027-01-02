@@ -70,7 +70,38 @@ O aplicativo guarda uma cópia no SQLite local, sem criptografia própria. O arq
 
 A seleção exige uma correspondência de área e idioma. Uma versão ausente ou um idioma indefinido exige revisão. O aplicativo não traduz o conteúdo. Renomear ou remover uma área do perfil mantém os modelos salvos sob o nome anterior. Se outra janela alterar a versão aberta, copie seus ajustes antes de reabrir o perfil.
 
-Esta etapa armazena o código como texto. A personalização, a compilação em PDF e a conferência de uma página pertencem às próximas etapas.
+### Personalizar o currículo para uma vaga
+
+Em **Vagas**, abra um anúncio e clique em **Personalizar currículo**. Confirme a área e o idioma. A sugestão de idioma usa palavras da descrição e pode ficar em branco. Se faltar a versão escolhida, cadastre-a em **Perfil e modelos**.
+
+Clique em **Gerar prévia** para comparar o modelo salvo com a proposta. Cada geração consulta a versão local mais recente. A prévia é temporária e não registra candidatura. Confira o resultado antes de prosseguir. A compilação e a verificação do limite de uma página ficam para a etapa de PDF.
+
+#### Marcar o que pode mudar
+
+No código LaTeX da cópia local, use comentários em linhas próprias. Por exemplo, para permitir a reordenação de duas competências dentro de uma lista existente, use o seguinte trecho.
+
+```tex
+\begin{itemize}
+% JR:skills
+\item CSS
+% JR:next
+\item SQL
+% JR:end
+\end{itemize}
+```
+
+Separe itens completos com `% JR:next` e termine cada bloco com `% JR:end`. Não aninhe blocos. Um modelo sem marcações permanece igual. Marcações incompletas impedem a geração.
+
+| Início | Conteúdo e regras |
+| --- | --- |
+| `% JR:summary` | Frases independentes do resumo. A prévia muda apenas a ordem. |
+| `% JR:skills` | Competências. A opção de ocultar remove da prévia apenas itens simples iniciados por `\item`, sem números nem comandos internos, quando há alguma competência correspondente no bloco. |
+| `% JR:experience` | Experiências completas. Mantenha empresa, cargo, datas e descrição juntos em cada item. |
+| `% JR:keywords` | Palavras-chave existentes, ordenadas por correspondência. |
+
+O sistema prioriza itens com mais termos em comum com o título e a descrição da vaga. Empates mantêm a ordem inicial. Em competências e palavras-chave, pode expandir rótulos isolados de lista de JS para JavaScript, Postgres para PostgreSQL e NodeJS para Node.js quando o anúncio usa a forma completa.
+
+Deixe título profissional, formação, TCC, projetos e certificações fora dos blocos. O aplicativo depende da marcação correta e não verifica a veracidade do texto cadastrado. Não copie requisitos da vaga como se fossem qualificações próprias.
 
 ## Outlook dedicado
 

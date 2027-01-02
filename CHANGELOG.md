@@ -4,6 +4,7 @@
 
 ### Added
 
+- Preview job-specific résumé ordering and optional skill selection from marked LaTeX blocks without changing the saved base.
 - Manage local Portuguese and English LaTeX résumé bases per area, with exact language selection and stale edit protection.
 - Record isolated checks for eleven providers and test each mail channel from simulated Graph messages through local storage.
 - Add persistent collection controls, source freshness, manual refresh and automatic recovery after high system load.
