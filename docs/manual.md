@@ -2,6 +2,10 @@
 
 **Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
+## Adzuna
+
+Em **Vagas**, abra **Adzuna · Desativada** para consultar o motivo. O aplicativo não consulta a Adzuna nem solicita credenciais. O link **Vaga via Adzuna** na lista e nos detalhes foi testado com vagas fictícias. A ativação depende da validação do plano gratuito, das cotas, dos campos permitidos e das regras de atribuição.
+
 ## Perfil e modelos
 
 Preencha os dados que desejar e abra as seções para incluir ou remover itens. Cadastre cada competência uma vez, com grupo e nível de 0 a 5. Se cadastrar áreas, distribua 100% entre elas. Informe valores mensais brutos em reais inteiros, do piso absoluto ao ideal. O salário atual é opcional e independente desses limites.

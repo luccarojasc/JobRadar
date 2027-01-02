@@ -4,6 +4,7 @@
 
 ### Added
 
+- Simulate budgeted Adzuna imports and display provisional attribution. Live collection remains disabled.
 - Recognize Glassdoor, Vagas.com and Wellfound alert links and replay Inbox pages with provider-specific deduplication.
 - Import recognized LinkedIn, Gupy and Indeed alerts from the dedicated Inbox with optional polling.
 - Add optional Microsoft sign-in, protected local sessions and an Inbox diagnostic that ignores report copies.

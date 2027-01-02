@@ -37,6 +37,8 @@ Em **Perfil e modelos**, edite seu perfil, competências e preferências de busc
 
 Consulte a [configuração do Outlook](docs/outlook.md) para login opcional no Windows, verificação da Caixa de Entrada e importação de alertas do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound.
 
+A Adzuna está desativada. Os testes usam respostas simuladas. Ainda é preciso confirmar limites do plano, campos permitidos e regras de atribuição.
+
 ## Banco local
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.

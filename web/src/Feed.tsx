@@ -10,7 +10,7 @@ type Pay = {
   grossMonthlyBrlMinCents?: number | null, grossMonthlyBrlMaxCents?: number | null
 }
 type Job = Pay & {
-  id: number, saved: boolean, title: string, company: string, area: string | null, mode: string | null,
+  id: number, saved: boolean, adzuna?: string | null, title: string, company: string, area: string | null, mode: string | null,
   location: string | null, overallScore: number | null, technicalPercent: number | null, viewed: boolean,
   previous: { title: string, submittedAt: string, closedAt: string | null } | null
 }
@@ -49,6 +49,17 @@ export function external(value: string | null) {
   } catch { return }
 }
 
+export function Attribution({ link }: { link?: string | null }) {
+  const href = external(link ?? null)
+  if (!href) return null
+  const url = new URL(href)
+  if (url.protocol !== 'https:' || url.port ||
+    url.pathname === "/" || Array.from(url.searchParams.keys()).some(key => /^(app_id|app_key)$/i.test(key)) ||
+    !['adzuna.com.br', 'www.adzuna.com.br', 'adzuna.com', 'www.adzuna.com'].includes(url.hostname)) return null
+  return <a href={href} target="_blank" rel="noopener noreferrer" className="underline text-sm"
+    onClick={e => e.stopPropagation()}>Vaga via Adzuna <ExternalLink className="inline" size={13}/></a>
+}
+
 const number = (n: Points, suffix = '') => n == null ? '—' : n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + suffix
 
 function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act }) {
@@ -72,6 +83,7 @@ function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act })
       <button onClick={close}><X size={16}/>Fechar</button>
     </div>
     <p>{[job.company, job.location, job.mode, salary(job), info?.contract, info?.workLanguage].filter(Boolean).join(' · ')}</p>
+    <Attribution link={job.adzuna}/>
     {info && <Actions job={job} act={act}/>}
     {job.previous && <p className="history">Envio anterior em {new Date(job.previous.submittedAt).toLocaleDateString('pt-BR')} para {job.previous.title}
       {job.previous.closedAt && ' · Vaga encerrada'}</p>}
@@ -171,6 +183,10 @@ export function Feed() {
       <div><h1>Vagas</h1><p>Abra uma vaga para consultar os requisitos e a composição da nota.</p></div>
       <button onClick={() => refresh(n => n + 1)} disabled={busy}>Atualizar lista</button>
     </div>
+    <details className="mt-3 text-sm">
+      <summary className="cursor-pointer">Adzuna · Desativada</summary>
+      <p>A coleta aguarda confirmação da cota gratuita, dos campos permitidos e das regras de atribuição.</p>
+    </details>
     {notices}
     <div className="tracks">
       {tracks.map(track => <button key={track} aria-pressed={query.track === track}
@@ -211,7 +227,7 @@ export function Feed() {
                 next?.querySelector('button')?.focus()
               }}>
                 {!job.viewed && <span aria-label="Não visualizada" role="img" className="unread"/>}{job.title}
-              </button>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/></td>
+              </button><Attribution link={job.adzuna}/>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/></td>
               <td data-label="Empresa">{job.company}</td><td data-label="Área">{job.area || '—'}</td>
               <td data-label="Salário">{salary(job)}</td><td data-label="Modalidade">{job.mode || '—'}</td>
               <td data-label="Localização">{job.location || '—'}</td>

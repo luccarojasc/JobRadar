@@ -37,6 +37,8 @@ Use **Perfil e modelos** to edit a local profile, skill levels and search prefer
 
 See [dedicated Outlook setup](docs/outlook.md) for the optional Windows sign-in and separate Inbox checks and alert imports (LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com and Wellfound).
 
+Adzuna is disabled. Only synthetic responses have been tested. Plan limits, permitted fields and attribution requirements still need verification.
+
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
