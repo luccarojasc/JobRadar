@@ -200,3 +200,9 @@ Fechar a janela mantém as coletas em segundo plano. Para interrompê-las, escol
 Em **Vagas**, abra o anúncio e expanda **Carta de apresentação**. Se o anúncio ou formulário exigir carta, marque a confirmação. Confira o idioma e escreva um parágrafo sobre sua experiência ou motivação. Use o idioma escolhido também no parágrafo.
 
 Clique em **Gerar rascunho da carta**. O aplicativo usa o cargo, a empresa e o parágrafo informado. Revise o texto, acrescente sua assinatura e use **Copiar carta**. O rascunho fica disponível até fechar os detalhes da vaga. A entrega é feita no formulário externo.
+
+### Respostas reutilizáveis
+
+Em **Perfil e modelos → Banco de respostas**, adicione a pergunta, o idioma e o texto. Os modelos ficam no SQLite local. Use **Editar resposta** para atualizar o conteúdo ou confirmar a exclusão.
+
+Durante a revisão de uma vaga em **Preparação**, abra **Respostas para copiar**. Copie a resposta desejada ou use **Adaptar para esta vaga** para ajustar o texto antes de copiar. O ajuste fica disponível enquanto essa vaga estiver aberta. Para atualizar o modelo salvo, edite-o no perfil.
