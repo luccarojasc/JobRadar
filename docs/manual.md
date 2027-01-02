@@ -194,3 +194,9 @@ Faça uma exportação privada antes de mudar de computador. O CSV serve para co
 ## Encerrar
 
 Fechar a janela mantém as coletas em segundo plano. Para interrompê-las, escolha **Sair** no ícone da bandeja do Windows.
+
+### Carta de apresentação exigida
+
+Em **Vagas**, abra o anúncio e expanda **Carta de apresentação**. Se o anúncio ou formulário exigir carta, marque a confirmação. Confira o idioma e escreva um parágrafo sobre sua experiência ou motivação. Use o idioma escolhido também no parágrafo.
+
+Clique em **Gerar rascunho da carta**. O aplicativo usa o cargo, a empresa e o parágrafo informado. Revise o texto, acrescente sua assinatura e use **Copiar carta**. O rascunho fica disponível até fechar os detalhes da vaga. A entrega é feita no formulário externo.
