@@ -244,3 +244,11 @@ O painel **Outlook** mostra se os resumos e os alertas importantes estão ativos
 Em **Vagas**, clique em **Exportar CSV** para baixar todas as vagas da aba atual que correspondem aos filtros, mesmo quando a lista tem várias páginas. Em **Candidaturas**, o botão exporta os cartões do quadro, incluindo vagas salvas e etapas encerradas.
 
 Os arquivos usam UTF-8 com BOM e ponto e vírgula como separador. As datas no CSV estão em UTC. As etapas usam os códigos do JobRadar. Os campos de salário preservam moeda, período e unidade menor, como centavos para BRL. Notas, currículos, respostas e dados de acesso ficam fora da exportação.
+
+### Cópia local dos dados
+
+Em **Configurações → Dados locais**, clique em **Exportar dados locais** para salvar uma cópia JSON com perfil, competências, preferências do SQLite, vagas, candidaturas, histórico, notas e modelos. O arquivo contém dados pessoais em texto legível. Guarde-o fora do repositório e em um local privado.
+
+Para restaurar, escolha o arquivo em uma instalação com banco vazio, confirme e clique em **Importar dados locais**. A restauração inclui as preferências da cópia e aceita arquivos de até 25 MiB. O aplicativo valida o formato e grava os dados em uma única transação. Um banco que já contém vagas, perfil ou modelos recusa a importação.
+
+A cópia inclui apenas dados do SQLite. Conexão Outlook, tokens, cursores, arquivos de configuração do ambiente, logs e arquivos exportados ficam fora dela. Vincule novamente a conta Outlook no dispositivo de destino, caso deseje usá-la.

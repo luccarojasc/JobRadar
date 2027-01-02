@@ -1,4 +1,4 @@
-import { CsvDownload } from './CsvDownload'
+import { LocalDownload } from './LocalDownload'
 import { Notes } from './Notes'
 import { Submission, type SubmissionInfo } from './Submission'
 import { Link } from 'react-router'
@@ -231,7 +231,7 @@ export function Feed({ queue, toggle }: { queue: number[], toggle: (id: number) 
   return <div className="feed">
     <div className="flex flex-wrap justify-between items-center gap-3">
       <div><h1>Vagas</h1><p>Abra uma vaga para consultar os requisitos e a composição da nota.</p></div>
-      <CsvDownload endpoint="/api/feed/csv" filename="vagas.csv" body={query} disabled={busy}/>
+      <LocalDownload endpoint="/api/feed/csv" filename="vagas.csv" body={query} disabled={busy}/>
       <button onClick={() => refresh(n => n + 1)} disabled={busy}>Atualizar lista</button>
     </div>
     {queue.length > 0 && <Link className="primary mt-3 w-fit" to="/preparacao">Revisar seleção ({queue.length})</Link>}
