@@ -1,3 +1,6 @@
+using JobRadar.Api.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using JobRadar.Api.Features.Alerts;
 using System.Net;
 using System.Net.Http.Json;
@@ -141,6 +144,56 @@ public class OutlookTests
             Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
             Assert.Empty(root.GetFiles("*", SearchOption.AllDirectories));
             await app.StopAsync();
+        }
+        finally { root.Delete(true); }
+    }
+
+    [Theory]
+    [InlineData(AlertSource.LinkedIn, "jobs.linkedin.com", "New jobs", "https://www.linkedin.com/jobs/view/123")]
+    [InlineData(AlertSource.Gupy, "gupy.io", "Vagas recomendadas", "https://example.gupy.io/jobs/123")]
+    [InlineData(AlertSource.Indeed, "indeedmail.com", "Job alert", "https://br.indeed.com/viewjob?jk=1234567890abcdef")]
+    [InlineData(AlertSource.Glassdoor, "jobs.glassdoor.com", "Job matches", "https://www.glassdoor.com/job-listing/design.htm?jl=123")]
+    [InlineData(AlertSource.Vagas, "news.vagas.com.br", "Oportunidades", "https://www.vagas.com.br/v123")]
+    [InlineData(AlertSource.Wellfound, "wellfound.com", "Recommended jobs", "https://wellfound.com/jobs/123-design")]
+    public async Task AlertChannelRoundTrip(AlertSource provider, string domain, string subject, string link)
+    {
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            await using var app = Program.CreateApp([], dataDirectory: root.FullName);
+            await Program.MigrateAsync(app);
+            var store = app.Services.GetRequiredService<AlertStore>();
+            var address = new { emailAddress = new { address = "alerts@" + domain } };
+            var tracked = link + (link.Contains('?') ? "&" : "?") + "tracking=synthetic";
+            var label = "Design | Example | Remote";
+            foreach (var format in new[] { "html", "text" })
+            {
+                var content = format == "html"
+                    ? $"<a href='{WebUtility.HtmlEncode(tracked)}'>{label}</a>" : $"{label}\n{tracked}";
+                var metadata = new { id = "m", parentFolderId = "InboxId", isDraft = false, subject,
+                    from = address, sender = address };
+                var detail = new { metadata.id, metadata.parentFolderId, metadata.isDraft, subject,
+                    from = address, sender = address, body = new { contentType = format, content } };
+                var graph = new Graph(Folder(), Page(Delta, false, metadata), Json(detail));
+                using var http = new HttpClient(graph);
+                var openings = new List<Opening>();
+                var page = await new InboxReader(http).Check("synthetic", Owner, null, default, openings);
+                Assert.Equal(new InboxPage(1, 0, false, Delta), page);
+                Assert.Equal(provider, Assert.Single(openings).Source);
+                Assert.Equal(format == "html" ? 1 : 0, await store.Import(openings, default));
+            }
+
+            await using var db = await app.Services.GetRequiredService<IDbContextFactory<JobRadarDb>>().CreateDbContextAsync();
+            Assert.Equal("Alert:" + provider, (await db.Sources.SingleAsync()).SourceKey);
+            var listing = await db.Listings.SingleAsync();
+            var job = await db.Jobs.SingleAsync();
+            Assert.Equal(job.Id, listing.JobId);
+            Assert.Equal(link, listing.OriginalUrl);
+            Assert.Equal(link, job.ApplyUrl);
+            Assert.Equal("Design", job.Title);
+            Assert.Null(job.Description);
+            Assert.Null(listing.ClosedAt);
+            Assert.Empty(await db.Applications.ToListAsync());
         }
         finally { root.Delete(true); }
     }
