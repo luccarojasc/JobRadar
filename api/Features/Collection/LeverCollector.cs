@@ -14,8 +14,8 @@ public sealed class LeverCollector(HttpClient client, IDbContextFactory<JobRadar
 
     public Provider Provider => Provider.Lever;
 
-    private sealed record Categories(string? Location, string? Commitment);
-    private sealed record Posting(Guid Id, string? Text, Categories? Categories, string? WorkplaceType,
+    internal sealed record Categories(string? Location, string? Commitment);
+    internal sealed record Posting(Guid Id, string? Text, Categories? Categories, string? WorkplaceType,
         string? DescriptionPlain, string? AdditionalPlain, long? CreatedAt);
 
     public async Task<CollectionResult> CollectAsync(Board board, string? cursor, CancellationToken cancellation)

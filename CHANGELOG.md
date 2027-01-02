@@ -4,6 +4,7 @@
 
 ### Added
 
+- Import a single Greenhouse, Lever or Ashby posting by link, or paste a description for local analysis.
 - Add manual Remotive imports with source links, publication and sync times, and a six-hour cooldown.
 - Simulate budgeted Adzuna imports and display provisional attribution. Live collection remains disabled.
 - Recognize Glassdoor, Vagas.com and Wellfound alert links and replay Inbox pages with provider-specific deduplication.

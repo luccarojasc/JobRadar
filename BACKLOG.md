@@ -36,7 +36,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 - [x] JR-019 Parse Glassdoor, Vagas.com and Wellfound alerts
 - [ ] JR-020 Enable Adzuna within the permitted plan and validate attribution (simulation only, activation pending)
 - [ ] JR-021 Enable Remotive with attribution and source links (manual import, live validation pending)
-- [ ] JR-022 Import supported job URLs and pasted descriptions
+- [ ] JR-022 Import Greenhouse, Lever and Ashby job URLs and pasted descriptions
 - [ ] JR-023 Discover eligible employers and supported career pages
 - [ ] JR-024 Add frequency controls, catch-up, manual refresh and load reduction
 - [ ] JR-025 Check all eleven channels individually and record any gaps

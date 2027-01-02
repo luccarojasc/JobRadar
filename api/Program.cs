@@ -41,6 +41,14 @@ public partial class Program
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.Services.AddScoped<JobStore>();
+        builder.Services.AddHttpClient<ManualImport>(http =>
+        {
+            http.Timeout = TimeSpan.FromSeconds(20);
+            http.MaxResponseContentBufferSize = 8 * 1024 * 1024;
+        }).RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            AllowAutoRedirect = false, UseCookies = false
+        });
         builder.Services.AddHttpClient<Remotive>(http =>
         {
             http.Timeout = TimeSpan.FromSeconds(30);
@@ -125,6 +133,8 @@ public partial class Program
         app.MapTheme();
         app.MapScores();
         app.MapFeed();
+        app.MapPost("/api/manual", (ManualInput input, ManualImport importer, CancellationToken ct) =>
+            importer.Run(input, ct));
         app.MapPost("/api/remotive", async (Remotive source, CancellationToken ct) =>
             new { code = await source.Run(ct) });
         app.MapJobActions();

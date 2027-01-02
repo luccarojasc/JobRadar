@@ -37,6 +37,8 @@ Em **Perfil e modelos**, edite seu perfil, competências e preferências de busc
 
 Consulte a [configuração do Outlook](docs/outlook.md) para login opcional no Windows, verificação da Caixa de Entrada e importação de alertas do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound.
 
+Use **Vagas → Importar uma vaga** para importar um link direto do Greenhouse, Lever ou Ashby ou colar uma descrição para análise local.
+
 Use **Vagas → Remotive → Importar da Remotive** para consultar a API pública. Veja os [limites e a validação](docs/manual.md#remotive).
 
 A Adzuna está desativada. Os testes usam respostas simuladas. Ainda é preciso confirmar limites do plano, campos permitidos e regras de atribuição.
