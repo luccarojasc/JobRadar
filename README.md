@@ -37,6 +37,8 @@ Use **Perfil e modelos** to edit a local profile, skill levels and search prefer
 
 See [dedicated Outlook setup](docs/outlook.md) for the optional Windows sign-in and separate Inbox checks and alert imports (LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com and Wellfound).
 
+Use **Vagas → Remotive → Importar da Remotive** for a manual public API request. See the [guide](docs/manual.md#remotive) for timing and validation limits.
+
 Adzuna is disabled. Only synthetic responses have been tested. Plan limits, permitted fields and attribution requirements still need verification.
 
 ## Local database

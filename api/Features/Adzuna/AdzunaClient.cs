@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Aggregators;
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -28,9 +29,6 @@ public sealed class AdzunaOptions
         6 * 3600d, 86400d / DailyBudget, 7 * 86400d / WeeklyBudget, 31 * 86400d / MonthlyBudget
     }.Max()));
 }
-
-public sealed record AdzunaJob(string Id, string Title, string? Company, string? Location, string Link);
-public sealed record SearchResult(string Code, IReadOnlyList<AdzunaJob> Jobs, TimeSpan? Retry = null);
 
 public sealed class AdzunaClient(HttpClient http, AdzunaOptions options, TimeProvider clock)
 {
@@ -72,7 +70,7 @@ public sealed class AdzunaClient(HttpClient http, AdzunaOptions options, TimePro
             if (response.StatusCode != HttpStatusCode.OK) return new("failed", []);
             var snapshot = await response.Content.ReadFromJsonAsync<Response>(ct);
             if (snapshot?.Results is not { Length: <= 20 } items) return new("invalid", []);
-            var jobs = new Dictionary<string, AdzunaJob>();
+            var jobs = new Dictionary<string, SearchJob>();
             foreach (var item in items)
             {
                 if (item == null || item.Id is not { Length: > 0 and <= 64 } || !item.Id.All(char.IsAsciiDigit) ||
