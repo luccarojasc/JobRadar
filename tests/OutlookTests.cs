@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Alerts;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -37,6 +38,29 @@ public class OutlookTests
         sender = new { emailAddress = new { address = sender } },
         internetMessageHeaders = new[] { new { name = header, value = "1" } }
     };
+
+    [Fact]
+    public async Task OnlyRecognizedAlertsTriggerBodyReads()
+    {
+        const string sender = "alerts@jobs.linkedin.com";
+        object Alert(string id, string subject) => new
+        {
+            id, parentFolderId = "InboxId", isDraft = false, subject,
+            from = new { emailAddress = new { address = sender } },
+            sender = new { emailAddress = new { address = sender } },
+            body = new { contentType = "text", content = "Design\nhttps://www.linkedin.com/jobs/view/42" }
+        };
+        var graph = new Graph(Folder(), Page(Delta, false, Mail(), Alert("a", "[JobRadar] jobs"),
+            Alert("b", "Interview"), Alert("c", "New jobs")), Json(Alert("c", "New jobs")));
+        using var http = new HttpClient(graph);
+        var items = new List<Opening>();
+        var page = await new InboxReader(http).Check("synthetic", Owner, null, default, items);
+        Assert.Equal(3, graph.Calls.Count);
+        Assert.EndsWith("/messages/c", graph.Calls.Last().AbsolutePath);
+        Assert.DoesNotContain("body", graph.Calls[1].Query);
+        Assert.Equal("42", Assert.Single(items).Key);
+        Assert.Equal(3, page.Ignored);
+    }
 
     [Fact]
     public async Task IgnoresReportsOutgoingDraftsAndOtherFoldersAcrossPages()

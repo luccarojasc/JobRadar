@@ -12,9 +12,13 @@ Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. 
 
 Em **Perfil e modelos**, abra **Outlook**. O recurso exige Windows e o [registro do aplicativo na Microsoft](outlook.md). Informe o endereço principal da conta pessoal dedicada às vagas. Clique em **Conectar com a Microsoft** e confira as permissões no navegador. Digite sua senha somente no site da Microsoft.
 
-As permissões delegadas permitem ler a caixa postal inteira e enviar mensagens. Nesta versão, **Verificar Caixa de Entrada** consulta uma página por vez e mostra somente quantidades. A verificação ignora cópias de relatórios, mensagens próprias e rascunhos. Não envia ou altera mensagens. A importação automática de alertas será implementada nas próximas etapas.
+As permissões delegadas permitem ler a caixa postal inteira e enviar mensagens. Nesta versão, **Verificar Caixa de Entrada** consulta uma página por vez e mostra somente quantidades. A verificação ignora cópias de relatórios, mensagens próprias e rascunhos. Não envia ou altera mensagens.
 
-**Desconectar neste dispositivo** remove a sessão protegida e o ponto de retomada local. Para revogar o consentimento, use também as configurações da conta Microsoft.
+**Importar alertas** consulta uma página de mensagens e busca o conteúdo dos alertas reconhecidos do LinkedIn, Gupy e Indeed. A importação salva os campos extraídos da vaga e o link direto, sem guardar o corpo do e-mail. Se houver mais páginas, clique novamente. Em **Vagas**, use **Atualizar lista**. O diagnóstico e a importação avançam separadamente.
+
+Para consultar uma página ao iniciar e a cada 30 minutos, configure `Outlook__Alerts=true` antes de abrir o aplicativo. Por padrão, a importação é manual. Links indiretos e formatos desconhecidos podem ficar de fora. A ausência de novos alertas não encerra vagas.
+
+**Desconectar neste dispositivo** remove a sessão protegida e os pontos de retomada locais. Para revogar o consentimento, use também as configurações da conta Microsoft.
 
 ## Avaliação de vagas
 

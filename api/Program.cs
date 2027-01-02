@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Alerts;
 using JobRadar.Api.Features.Outlook;
 using JobRadar.Api.Features.Feed;
 using JobRadar.Api.Features.Scoring;
@@ -47,8 +48,11 @@ public partial class Program
         {
             AllowAutoRedirect = false, UseCookies = false
         });
+        var automaticAlerts = builder.Configuration.GetValue<bool>("Outlook:Alerts");
+        builder.Services.AddSingleton<AlertStore>();
+        if (automaticAlerts) builder.Services.AddHostedService<AlertWorker>();
         builder.Services.AddSingleton(sp => new OutlookSession(dataDirectory ?? DataDirectory(),
-            builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>()));
+            builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>(), sp.GetRequiredService<AlertStore>(), automaticAlerts));
         builder.Services.AddSingleton<DiscardQueue>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscardQueue>());
         builder.Services.AddSingleton(TimeProvider.System);

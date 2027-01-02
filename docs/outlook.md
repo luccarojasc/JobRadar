@@ -1,6 +1,6 @@
 # Dedicated Outlook mailbox
 
-JR-017 adds optional sign-in and an on-demand Inbox diagnostic. It does not send mail, import jobs or schedule mailbox reads. The application starts without a registration. Only the Microsoft sign-in page handles credentials.
+The Windows connector supports optional sign-in, an on-demand Inbox diagnostic and separate alert imports. It does not send mail. The application starts without a registration. Only the Microsoft sign-in page handles credentials.
 
 ## Windows setup for an authorized integration test
 
@@ -9,14 +9,28 @@ JR-017 adds optional sign-in and an on-demand Inbox diagnostic. It does not send
 3. Set the process environment variable `Outlook__ClientId` to the application (client) ID before launching JobRadar. Keep local configuration outside the checkout. Never enter account passwords, access tokens or secret keys in JobRadar.
 4. In **Perfil e modelos**, expand **Outlook**, enter the primary sign-in address of the dedicated personal account and choose **Conectar com a Microsoft**. Check the app and permissions in the system browser. A different returned username is rejected. Aliases may not match the sign-in name.
 5. Choose **Verificar Caixa de Entrada**. A successful sign-in alone does not verify mailbox access. Each check requests one delta page and shows counts only. Repeat for subsequent pages. A candidate is an incoming message, not necessarily a job alert.
-6. Restart to test silent renewal. Choose **Desconectar neste dispositivo** to remove the local cache and diagnostic cursor. Browser login and provider consent are separate. Revoke the app in the Microsoft account if needed.
+6. Restart to test silent renewal. Choose **Desconectar neste dispositivo** to remove the local cache and cursors. Browser login and provider consent are separate. Revoke the app in the Microsoft account if needed.
+
+## Alert import
+
+After sign-in, choose **Importar alertas** for one page. The optional process variable `Outlook__Alerts=true` requests one page at startup and every 30 minutes while the app runs. Default is off. Disconnecting stops mailbox access. This importer has its own protected cursor and commits listings before advancing it.
+
+Both sender addresses must match the same supported provider and the subject must resemble an alert. These checks are heuristics, not proof of sender authenticity. Report markers, replies and application updates are excluded. Only direct HTTPS job links for the identified provider are parsed in memory. The importer never follows links or loads remote resources.
+
+| Provider | Supported link identity |
+| --- | --- |
+| LinkedIn | Numeric ID in a jobs/view path, including comm links |
+| Gupy | Employer subdomain plus numeric jobs path |
+| Indeed | Sixteen hexadecimal characters in the jk parameter |
+
+HTML links need a readable job title. Text alerts may place the title before the URL on the same or previous line. Optional company and location can follow the title separated by spaced vertical bars. Duplicate keys do not create new jobs. Missing alerts never close jobs. Unknown formats, indirect links and oversized bodies may be skipped. Coverage depends on delivered mail and recognized templates. Only synthetic examples have been verified.
 
 ## Boundaries
 
-- Only the well-known Inbox is resolved. Only its message delta endpoint is accepted, including on continuation. No redirects, sent folder, attachments, message bodies, write, delete, send or reply operations.
+- Only the well-known Inbox is resolved. Delta continuations must stay in that folder. The diagnostic reads metadata only. Alert import fetches individual candidate messages from that folder. No redirects, sent folder, attachments, write, delete, send or reply operations.
 - Ignore drafts, removed entries, missing identities, messages from the dedicated address and report copies. Future reports must use the subject marker `[JobRadar]` and header `X-JobRadar-Report`. Either marker is sufficient for exclusion.
-- Keep the MSAL cache, identity and folder-specific diagnostic cursor together under `credentials` in local application data, protected by Windows DPAPI for the current user. Do not share or export this directory. No mailbox data goes to SQLite. Alert and recruitment consumers must use separate checkpoints.
-- A failed page keeps its checkpoint. HTTP 410 starts a fresh diagnostic for the same folder. Stop on throttling and try later. If consent has expired, disconnect and sign in again.
+- Keep the MSAL cache, identity and folder-specific cursors together under `credentials` in local application data, protected by Windows DPAPI for the current user. Do not share or export this directory. SQLite receives extracted job fields only. Alert and recruitment consumers must use separate checkpoints.
+- A failed page keeps its checkpoint. HTTP 410 starts a fresh delta query for the same folder. Stop on throttling and try later. If consent has expired, disconnect and sign in again.
 - CI uses synthetic Graph responses and tests local protection on Windows. A real registration and personal Outlook sign-in still require a separate authorized check before operational use.
 
 [Microsoft desktop authentication](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-desktop-overview) · [Graph permissions](https://learn.microsoft.com/en-us/graph/permissions-reference) · [Message delta](https://learn.microsoft.com/en-us/graph/delta-query-messages)
