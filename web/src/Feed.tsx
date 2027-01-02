@@ -6,7 +6,7 @@ import { CoverLetter } from './CoverLetter'
 import { ResumeReview } from './ResumeReview'
 import { ManualImport } from './ManualImport'
 import { Actions, useJobActions, type Act } from './JobActions'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { ChevronLeft, ChevronRight, ExternalLink, Search, X } from 'lucide-react'
 
 const filters = { keyword: 'Palavra-chave', company: 'Empresa', area: 'Área', location: 'Localização', mode: 'Modalidade' }
@@ -167,6 +167,8 @@ export function Feed({ queue, toggle }: { queue: number[], toggle: (id: number) 
   const [error, setError] = useState('')
   const returnTo = useRef<number | null>(null)
   const search = useRef<HTMLInputElement>(null)
+  const focusPageEdge = useRef<'first' | 'last' | null>(null)
+  const table = useRef<HTMLTableElement>(null)
   const [revision, refresh] = useState(0)
   const [saving, setSaving] = useState(false)
   const { act, notices, confirming } = useJobActions(id => {
@@ -178,7 +180,8 @@ export function Feed({ queue, toggle }: { queue: number[], toggle: (id: number) 
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (event.ctrlKey && event.key.toLowerCase() === 'k' && !selected && !confirming) {
+      if (!event.isComposing && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey &&
+          event.key.toLowerCase() === 'k' && !selected && !confirming) {
         event.preventDefault()
         search.current?.focus()
       }
@@ -208,13 +211,48 @@ export function Feed({ queue, toggle }: { queue: number[], toggle: (id: number) 
   }, [query, revision])
 
   useEffect(() => {
-    if (busy || returnTo.current == null) return
+    if (busy) return
+    if (focusPageEdge.current) {
+      const buttons = table.current?.querySelectorAll<HTMLButtonElement>('.job-title')
+      const target = focusPageEdge.current === 'first' ? buttons?.[0] : buttons?.[buttons.length - 1]
+      const focus = target ?? search.current
+      focus?.focus()
+      focusPageEdge.current = null
+    }
+    if (returnTo.current == null) return
     const button = document.getElementById('job-' + returnTo.current)
     const fallback = document.querySelector<HTMLButtonElement>('.job-title')
     const target = button ?? fallback ?? search.current
     target?.focus()
     returnTo.current = null
   }, [busy, page])
+
+  function navigateRow(event: ReactKeyboardEvent<HTMLButtonElement>, job: Job) {
+    if (busy || selected || confirming || event.nativeEvent.isComposing || event.ctrlKey || event.altKey ||
+        event.metaKey || event.shiftKey) return
+    const key = event.key.toLowerCase()
+    if (key === 's' || key === 'd') {
+      event.preventDefault()
+      if (!event.repeat) act(job, key === 's' ? 'save' : 'discard')
+      return
+    }
+    if (!['arrowdown', 'arrowup', 'home', 'end'].includes(key)) return
+    event.preventDefault()
+    const buttons = Array.from(table.current?.querySelectorAll<HTMLButtonElement>('.job-title') ?? [])
+    if (key === 'home' || key === 'end') {
+      buttons[key === 'home' ? 0 : buttons.length - 1]?.focus()
+      return
+    }
+    const step = key === 'arrowdown' ? 1 : -1
+    const next = buttons[buttons.indexOf(event.currentTarget) + step]
+    if (next) { next.focus(); return }
+    if (!page) return
+    const target = page.page + step
+    if (target < 1 || (target - 1) * page.size >= page.total || event.repeat) return
+    focusPageEdge.current = step > 0 ? 'first' : 'last'
+    setBusy(true)
+    setQuery(current => ({ ...current, page: target }))
+  }
 
   async function resize(pageSize: number) {
     setSaving(true)
@@ -265,21 +303,13 @@ export function Feed({ queue, toggle }: { queue: number[], toggle: (id: number) 
           <h3>Nenhuma vaga nesta lista</h3>
           <p>Confira os filtros e as outras abas. Consulte Revisar para vagas sem classificação ou de entrada sem área reconhecida.</p>
         </div> :
-          <table aria-label="Vagas abertas">
+          <table ref={table} aria-label="Vagas abertas">
             <thead><tr>{['Vaga', 'Empresa', 'Área', 'Salário', 'Modalidade', 'Localização', 'Geral', 'Técnica']
               .map(name => <th key={name}>{name}</th>)}</tr></thead>
             <tbody>{page.items.map(job => <tr key={job.id} onClick={() => { if (!busy) setSelected(job) }}>
-              <td><button id={'job-' + job.id} disabled={busy} className="job-title" onKeyDown={event => {
-                if (!event.ctrlKey && !event.altKey && !event.metaKey && !event.repeat) {
-                  if (event.key.toLowerCase() === 's') act(job, 'save')
-                  if (event.key.toLowerCase() === 'd') act(job, 'discard')
-                }
-                if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return
-                event.preventDefault()
-                const row = event.currentTarget.closest('tr')!
-                const next = event.key === 'ArrowDown' ? row.nextElementSibling : row.previousElementSibling
-                next?.querySelector('button')?.focus()
-              }}>
+              <td><button id={'job-' + job.id} disabled={busy} className="job-title"
+                aria-keyshortcuts="S D ArrowUp ArrowDown Home End"
+                onKeyDown={event => navigateRow(event, job)}>
                 {!job.viewed && <span aria-label="Não visualizada" role="img" className="unread"/>}{job.title}
               </button><RemotiveLink source={job.remotive}/><Attribution link={job.adzuna}/>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/>
                 <label className="flex items-center gap-2 mt-2" onClick={event => event.stopPropagation()}>

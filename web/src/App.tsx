@@ -5,7 +5,7 @@ import { Preparation } from './Preparation'
 import { Collection } from './Collection'
 import { Feed } from './Feed'
 import { Profile } from './Profile'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router'
 import { BriefcaseBusiness, ChevronRight, ClipboardList, FileText, Keyboard, Settings, Menu, Radar, UserRound, X } from 'lucide-react'
 import { Connection } from './Connection'
@@ -42,15 +42,20 @@ function Dashboard() {
 
 export function App() {
   const [open, setOpen] = useState(false)
+  const main = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLButtonElement>(null)
   const [queue, setQueue] = useState<number[]>([])
   function toggle(id: number) {
     setQueue(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id])
   }
   return <>
-    <header onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}>
+    <button className="skip-content" onClick={() => main.current?.focus()}>Ir para o conteúdo</button>
+    <header onKeyDown={event => {
+      if (event.key === 'Escape' && open) { setOpen(false); menu.current?.focus() }
+    }}>
       <div className="bar">
         <Link className="brand" to="/" onClick={() => setOpen(false)}><Radar size={36} /> JobRadar</Link>
-        <button className="menu" aria-expanded={open} aria-controls="sections" onClick={() => setOpen(!open)}>
+        <button ref={menu} className="menu" aria-expanded={open} aria-controls="sections" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />} Menu
         </button>
         <nav id="sections" aria-label="Principal" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
@@ -60,13 +65,16 @@ export function App() {
         <Theme />
       </div>
     </header>
-    <main>
+    <main ref={main} tabIndex={-1}>
       <Routes>
         <Route path="/" element={<Dashboard />} />
         {sections.map(([path, label, Icon, text]) => <Route key={path} path={path} element={
-          path === "configuracoes" ? <><Collection settings /><LocalData /></> : path === "vagas" ? <Feed queue={queue} toggle={toggle} /> : path === "preparacao" ? <Preparation queue={queue} remove={id => setQueue(current => current.filter(item => item !== id))} /> : path === "candidaturas" ? <ApplicationBoard /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
+          path === "configuracoes" ? <><Collection settings /><LocalData /></> : path === "vagas" ? <Feed queue={queue} toggle={toggle} /> : path === "preparacao" ? <Preparation queue={queue} remove={id => setQueue(current => current.filter(item => item !== id))} /> : path === "candidaturas" ? <ApplicationBoard /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card mt-6"><Icon size={32} />
             <h2>{path === 'atalhos' ? 'Navegação pelo teclado' : 'Em desenvolvimento'}</h2>
-            <p>{text}</p><Link to="/">Voltar ao painel</Link>
+            <p>{text}</p>
+            <p className="mt-2">Na lista, Home e End vão ao primeiro ou último cartão da página. As setas continuam na página anterior ou seguinte quando houver resultados.</p>
+            <p className="mt-2">Em Candidaturas, use Espaço para pegar um cartão, as setas para escolher a etapa, Espaço para soltar e Esc para cancelar.</p>
+            <Link to="/" className="underline inline-block mt-3">Voltar ao painel</Link>
           </section></>
         } />)}
         <Route path="*" element={<Navigate to="/" replace />} />

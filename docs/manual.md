@@ -252,3 +252,9 @@ Em **Configurações → Dados locais**, clique em **Exportar dados locais** par
 Para restaurar, escolha o arquivo em uma instalação com banco vazio, confirme e clique em **Importar dados locais**. A restauração inclui as preferências da cópia e aceita arquivos de até 25 MiB. O aplicativo valida o formato e grava os dados em uma única transação. Um banco que já contém vagas, perfil ou modelos recusa a importação.
 
 A cópia inclui apenas dados do SQLite. Conexão Outlook, tokens, cursores, arquivos de configuração do ambiente, logs e arquivos exportados ficam fora dela. Vincule novamente a conta Outlook no dispositivo de destino, caso deseje usá-la.
+
+### Navegação por teclado e telas estreitas
+
+Use **Tab** e **Ir para o conteúdo** para entrar na área principal. No menu compacto, **Esc** fecha o menu e devolve o foco ao botão. Em **Vagas**, **Ctrl+K** (ou **⌘+K**) foca a busca. Com o título de uma vaga em foco, use as setas para percorrer vagas e páginas, **Home/End** para ir às extremidades da página, **Enter** para abrir, **S** para salvar e **D** para iniciar o descarte. **Esc** fecha os detalhes ou cancela o descarte.
+
+Em telas estreitas, a lista de vagas usa cartões e o quadro de candidaturas permite rolagem horizontal dentro do próprio quadro. Os comandos de teclado também aparecem em **Atalhos**.
