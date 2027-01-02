@@ -45,6 +45,8 @@ Use **Vagas → Remotive → Importar da Remotive** para consultar a API públic
 
 A Adzuna está desativada. Os testes usam respostas simuladas. Ainda é preciso confirmar limites do plano, campos permitidos e regras de atribuição.
 
+Em **Perfil e modelos → Currículos por área**, salve os modelos LaTeX em português e inglês. Consulte o [manual](docs/manual.md#currículos-por-área) para editar ou excluir uma versão. A compilação está prevista para uma etapa posterior.
+
 ## Banco local
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.

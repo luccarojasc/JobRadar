@@ -57,7 +57,20 @@ Em **Vagas**, abra **Adzuna · Desativada** para consultar o motivo. O aplicativ
 
 Preencha os dados que desejar e abra as seções para incluir ou remover itens. Cadastre cada competência uma vez, com grupo e nível de 0 a 5. Se cadastrar áreas, distribua 100% entre elas. Informe valores mensais brutos em reais inteiros, do piso absoluto ao ideal. O salário atual é opcional e independente desses limites.
 
-Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. O perfil fica no SQLite local, sem criptografia própria. Currículos e respostas virão em etapas futuras.
+Clique em **Salvar perfil** antes de mudar de página. Aguarde a confirmação. O perfil fica no SQLite local, sem criptografia própria. Os modelos de currículo têm um botão de salvamento próprio.
+
+### Currículos por área
+
+1. Em **Perfil e modelos**, adicione as áreas de interesse, distribua os pesos e clique em **Salvar perfil**.
+2. Em **Currículos por área**, escolha **Português · Criar** ou **Inglês · Criar** na linha desejada.
+3. Carregue a versão mais recente do seu arquivo `.tex` em UTF-8 ou cole o código LaTeX completo. O limite é de 250.000 caracteres. Confira o conteúdo e clique em **Salvar modelo**.
+4. Use **Editar** para revisar ou substituir apenas aquela versão. **Cancelar** descarta as alterações em andamento. **Excluir modelo** exige confirmação e mantém as outras versões.
+
+O aplicativo guarda uma cópia no SQLite local, sem criptografia própria. O arquivo de origem permanece intacto. Alterações posteriores no arquivo exigem nova importação. Guarde uma cópia de segurança do original. Apenas o código do arquivo selecionado é importado. Imagens e outros arquivos auxiliares ficam de fora.
+
+A seleção exige uma correspondência de área e idioma. Uma versão ausente ou um idioma indefinido exige revisão. O aplicativo não traduz o conteúdo. Renomear ou remover uma área do perfil mantém os modelos salvos sob o nome anterior. Se outra janela alterar a versão aberta, copie seus ajustes antes de reabrir o perfil.
+
+Esta etapa armazena o código como texto. A personalização, a compilação em PDF e a conferência de uma página pertencem às próximas etapas.
 
 ## Outlook dedicado
 
