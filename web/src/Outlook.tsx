@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 type Status = { supported: boolean, configured: boolean, linked: boolean, automatic?: boolean }
-type Action = 'alerts' | 'connect' | 'disconnect' | 'check'
+type Action = 'recruitment' | 'alerts' | 'connect' | 'disconnect' | 'check'
 
 export function explanation(status: Status) {
   if (!status.supported) return 'O login do Outlook requer Windows para proteger a sessão local.'
@@ -47,6 +47,10 @@ export function Outlook() {
       } else if (action === 'alerts') {
         const page = await response.json()
         setMessage(importSummary(page.added, page.more))
+      } else if (action === 'recruitment') {
+        const page = await response.json()
+        setMessage('Candidaturas atualizadas nesta página: ' + page.changed + '. ' +
+          (page.more ? 'Verifique novamente para continuar.' : 'Consulta concluída.'))
       } else if (action === 'check') {
         const page = await response.json()
         setMessage('Nesta página, ' + page.accepted + ' mensagens candidatas e ' + page.ignored +
@@ -82,6 +86,7 @@ export function Outlook() {
     {status?.linked && <div className="flex flex-wrap gap-3 mt-3">
       <button disabled={busy || !status.configured} className="primary" onClick={() => run('check')}>Verificar Caixa de Entrada</button>
       <button disabled={busy || !status.configured} onClick={() => run('alerts')}>Importar alertas</button>
+      <button disabled={busy || !status.configured} onClick={() => run('recruitment')}>Verificar respostas de recrutamento</button>
       <button disabled={busy} onClick={() => run('disconnect')}>Desconectar neste dispositivo</button>
     </div>}
     <p role="status" className="mt-2">{message}</p>

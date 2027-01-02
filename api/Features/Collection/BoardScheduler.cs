@@ -17,7 +17,7 @@ public sealed class BoardScheduler(BoardCatalog catalog, IEnumerable<IBoardColle
         try
         {
             if (load?.High() == true || (plan != null &&
-                !CollectionPlan.Defaults.Keys.Any(k => k != "Alerts" && plan[k].Enabled))) return 0;
+                !CollectionPlan.Defaults.Keys.Any(k => !CollectionPlan.IsMail(k) && plan[k].Enabled))) return 0;
             await using var db = await factory.CreateDbContextAsync(cancellation);
             if (catalog.RequireAreas && !await db.Preferences.AnyAsync(p => p.AreaWeightsJson != "{}", cancellation))
                 return 0;

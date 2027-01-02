@@ -11,14 +11,20 @@ public sealed class CollectionPlan
 {
     public static readonly Dictionary<string, int> Defaults = new()
     {
-        ["Greenhouse"] = 360, ["Lever"] = 360, ["Ashby"] = 360, ["Careers"] = 720, ["Alerts"] = 30
+        ["Greenhouse"] = 360, ["Lever"] = 360, ["Ashby"] = 360, ["Careers"] = 720, ["Alerts"] = 30, ["Recruitment"] = 10
     };
-    private record State(Dictionary<string, Rule> Rules, MailTiming Mail);
+    private record State(Dictionary<string, Rule> Rules, MailTiming Mail, MailTiming? Recruitment = null);
     private readonly string path;
     private readonly Lock sync = new();
     private readonly HashSet<string> locked = [];
     private volatile State state;
     public MailTiming Mail => state.Mail;
+    public MailTiming Recruitment => state.Recruitment ?? new();
+    public static bool IsMail(string key) => key is "Alerts" or "Recruitment";
+    public void RecordRecruitment(MailTiming timing)
+    {
+        lock (sync) Save(state with { Recruitment = timing });
+    }
     public Rule this[string key] => state.Rules[key];
     public bool Locked(string key) => locked.Contains(key);
     public static string Group(Board board) => board.IsCareerPage ? "Careers" : board.Provider.ToString();
@@ -42,18 +48,18 @@ public sealed class CollectionPlan
         var rules = new Dictionary<string, Rule>();
         foreach (var (key, minutes) in Defaults)
         {
-            var setting = key == "Alerts" ? "Outlook:Alerts" : "Collection:" + (key == "Careers" ? "Greenhouse" : key);
+            var setting = IsMail(key) ? "Outlook:" + key : "Collection:" + (key == "Careers" ? "Greenhouse" : key);
             var initial = config.GetValue<bool?>(setting);
             if (initial == false) locked.Add(key);
             var rule = saved?.Rules.GetValueOrDefault(key) ?? new Rule(initial == true, minutes);
             if (!Valid(key, rule)) rule = new(false, minutes);
             rules[key] = rule with { Enabled = rule.Enabled && !Locked(key) };
         }
-        state = new(rules, saved?.Mail ?? new());
+        state = new(rules, saved?.Mail ?? new(), saved?.Recruitment);
     }
 
     private static bool Valid(string key, Rule rule) =>
-        rule.Minutes >= (key == "Alerts" ? 30 : 60) && rule.Minutes <= 10080;
+        rule.Minutes >= (IsMail(key) ? Defaults[key] : 60) && rule.Minutes <= 10080;
 
     public bool Set(string key, Rule rule)
     {

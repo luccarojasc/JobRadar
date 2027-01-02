@@ -33,6 +33,26 @@ public class OutlookTests
     private static HttpResponseMessage Page(string link, bool more, params object[] messages) =>
         Json(new Dictionary<string, object> { ["value"] = messages, [more ? "@odata.nextLink" : "@odata.deltaLink"] = link });
 
+    [Fact]
+    public async Task ReadsRecruitmentDetailsOnlyForMatchingSubjectsInInbox()
+    {
+        var address = new { emailAddress = new { address = "jobs@lever.co" } };
+        var row = new { id = "test", parentFolderId = "InboxId", isDraft = false,
+            subject = "Technical test invitation", from = address, sender = address };
+        var detail = new { row.id, row.parentFolderId, row.isDraft, row.subject, row.from, row.sender,
+            receivedDateTime = DateTimeOffset.Parse("2025-01-02T12:00:00Z"),
+            body = new { contentType = "html", content =
+                "<p>We invite you to the technical test.</p><a href='https://jobs.lever.co/example/role'>Job</a>" } };
+        var graph = new Graph(Folder(), Page(Delta, false, Mail(subject: "Ambiguous update"), row), Json(detail));
+        using var http = new HttpClient(graph);
+        var updates = new List<RecruitmentMessage>();
+        var page = await new InboxReader(http).Check("synthetic", Owner, null, default, updates: updates);
+        Assert.Equal(3, graph.Calls.Count);
+        Assert.Contains("receivedDateTime", graph.Calls[1].Query);
+        Assert.Equal(new InboxPage(1, 1, false, Delta), page);
+        Assert.Equal(Stage.TechnicalTest, Assert.Single(updates).Target);
+    }
+
     private static object Mail(string from = Other, string sender = Other, string subject = "Example",
         bool draft = false, string folder = "InboxId", string header = "Other") => new
     {

@@ -25,7 +25,7 @@ public sealed class CollectionCycle(BoardScheduler boards, CollectionPlan plan, 
                 await ScoreCache.OnStartup(db);
                 RankingPending = false;
             }
-            var attempts = key == "Alerts" ? 0 : await boards.RunDueAsync(ct, key);
+            var attempts = key != null && CollectionPlan.IsMail(key) ? 0 : await boards.RunDueAsync(ct, key);
             if ((key is null or "Alerts" or "all") && plan["Alerts"].Enabled && outlook.Ready && !load.High())
             {
                 var mail = plan.Mail;
@@ -35,6 +35,12 @@ public sealed class CollectionCycle(BoardScheduler boards, CollectionPlan plan, 
                     await outlook.Run("alerts", null, ct);
                     attempts++;
                 }
+            }
+            if ((key is null or "all" or "Recruitment") && plan["Recruitment"].Enabled && outlook.Ready && !load.High() &&
+                !(plan.Mail.Retry > Now) && !(plan.Recruitment.Attempt > Now.AddMinutes(-plan["Recruitment"].Minutes)))
+            {
+                await outlook.Run("recruitment", null, ct);
+                attempts++;
             }
             return Results.Ok(new { code = attempts > 0 ? "attempted" : "waiting", attempts });
         }
@@ -49,13 +55,14 @@ public sealed class CollectionCycle(BoardScheduler boards, CollectionPlan plan, 
         var rows = CollectionPlan.Defaults.Keys.Select(key =>
         {
             var group = sources.Where(s => CollectionPlan.Group(s) == key && s.Enabled).ToArray();
-            var alerts = key == "Alerts";
+            var alerts = CollectionPlan.IsMail(key);
+            var timing = key == "Recruitment" ? plan.Recruitment : mail;
             var rule = plan[key];
             return new
             {
                 key, rule.Enabled, rule.Minutes, locked = plan.Locked(key),
                 ready = alerts ? outlook.Ready : areas,
-                last = alerts ? mail.Success : group.Max(s => s.LastSuccessAt),
+                last = alerts ? timing.Success : group.Max(s => s.LastSuccessAt),
                 failures = alerts ? (mail.Retry.HasValue ? 1 : 0) : group.Count(s => s.LastErrorCode != null),
                 pending = alerts ? 0 : group.Count(s => s.NextRunAt <= Now)
             };

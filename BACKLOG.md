@@ -59,7 +59,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 ## v0.7.0 · Application tracking
 
 - [x] JR-033 Implement five board columns and sixteen drag destinations
-- [ ] JR-034 Persist notes and stage history
+- [x] JR-034 Persist notes and stage history
 - [ ] JR-035 Apply reliable email updates and ignore ambiguous messages
 
 ## v0.8.0 · Overview and reports

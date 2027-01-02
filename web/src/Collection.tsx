@@ -6,14 +6,14 @@ type Source = {
   last: string | null, failures: number, pending: number
 }
 type Snapshot = { high: boolean, rows: Source[], remotive: string | null }
-const names: Record<string, string> = { Careers: 'Páginas de carreira', Alerts: 'Alertas do Outlook' }
+const names: Record<string, string> = { Careers: 'Páginas de carreira', Alerts: 'Alertas do Outlook', Recruitment: 'Respostas de recrutamento' }
 function last(value: string | null) {
   return value ? new Date(value).toLocaleString('pt-BR') : 'Sem coleta registrada'
 }
 export function state(row: Source) {
   if (row.locked) return 'Bloqueada pelo ambiente'
   if (!row.enabled) return 'Pausada'
-  if (!row.ready) return row.key === 'Alerts' ? 'Conecte o Outlook no perfil' : 'Salve as áreas do perfil'
+  if (!row.ready) return ['Alerts', 'Recruitment'].includes(row.key) ? 'Conecte o Outlook no perfil' : 'Salve as áreas do perfil'
   if (row.failures) return 'Com falha ou em espera'
   return row.pending ? 'Coleta pendente' : 'Ativa'
 }
@@ -68,7 +68,7 @@ export function Collection({ settings = false }: { settings?: boolean }) {
       <p role="status" className="my-2">{message}</p>
       {data?.rows.map(row => {
         const name = names[row.key] ?? row.key
-        const min = row.key === 'Alerts' ? 30 : 60
+        const min = row.key === 'Recruitment' ? 10 : row.key === 'Alerts' ? 30 : 60
         return <form className="source-row" key={row.key + row.minutes + row.enabled}
           onSubmit={e => {
             e.preventDefault()
