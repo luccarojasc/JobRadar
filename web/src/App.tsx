@@ -1,8 +1,9 @@
+import { Collection } from './Collection'
 import { Feed } from './Feed'
 import { Profile } from './Profile'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router'
-import { BriefcaseBusiness, ChevronRight, ClipboardList, FileText, Keyboard, Menu, Radar, UserRound, X } from 'lucide-react'
+import { BriefcaseBusiness, ChevronRight, ClipboardList, FileText, Keyboard, Settings, Menu, Radar, UserRound, X } from 'lucide-react'
 import { Connection } from './Connection'
 import { Theme } from './Theme'
 
@@ -11,6 +12,7 @@ const sections = [
   ['preparacao', 'Preparação', FileText, 'Aqui você poderá revisar os materiais das vagas selecionadas.'],
   ['candidaturas', 'Candidaturas', ClipboardList, 'Aqui você poderá acompanhar as etapas de cada candidatura.'],
   ['perfil', 'Perfil e modelos', UserRound, 'Aqui você poderá editar competências, currículos e respostas.'],
+  ['configuracoes', 'Configurações', Settings, 'Gerencie as fontes.'],
   ['atalhos', 'Atalhos', Keyboard, 'Em Vagas, Ctrl + K foca a busca. Use as setas para percorrer a lista, Enter para abrir os detalhes, S para salvar, D para descartar e Esc para fechar.'],
 ] as const
 
@@ -18,7 +20,7 @@ const metrics = [
   ['Novas vagas hoje', 'Desde 0h'], ['Vagas prioritárias', 'Com nota geral a partir de 85'],
   ['Ainda não visualizadas', 'Em todas as listas de vagas'], ['Aguardando envio', 'Materiais já revisados'],
   ['Enviadas na semana', 'De segunda-feira a hoje'], ['Processos ativos', 'Do envio até a decisão'],
-  ['Taxa de retorno', 'Últimos 30 dias'], ['Última coleta das fontes', 'Sem coleta registrada'],
+  ['Taxa de retorno', 'Últimos 30 dias'],
 ]
 
 function Dashboard() {
@@ -33,6 +35,7 @@ function Dashboard() {
         <dt>{label}</dt><dd aria-label="Indisponível">—</dd><dd>{caption}</dd>
       </div>)}
     </dl>
+    <Collection />
     <section className="card">
       <h2>Prioridades de hoje</h2>
       <div className="empty">
@@ -64,7 +67,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         {sections.map(([path, label, Icon, text]) => <Route key={path} path={path} element={
-          path === "vagas" ? <Feed /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
+          path === "configuracoes" ? <Collection settings /> : path === "vagas" ? <Feed /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
             <h2>{path === 'atalhos' ? 'Navegação pelo teclado' : 'Em desenvolvimento'}</h2>
             <p>{text}</p><Link to="/">Voltar ao painel</Link>
           </section></>

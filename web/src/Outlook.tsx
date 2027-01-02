@@ -77,7 +77,7 @@ export function Outlook() {
       </form>}
     {status?.linked && <p>
       A importação lê o conteúdo de alertas reconhecidos do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound.
-      Apenas os dados das vagas ficam no banco local. {status.automatic ? 'Consulta automática a cada 30 minutos.' : 'Importação manual.'}
+      Apenas os dados das vagas ficam no banco local. {status.automatic ? 'Intervalo automático definido em Configurações.' : 'Importação manual.'}
     </p>}
     {status?.linked && <div className="flex flex-wrap gap-3 mt-3">
       <button disabled={busy || !status.configured} className="primary" onClick={() => run('check')}>Verificar Caixa de Entrada</button>

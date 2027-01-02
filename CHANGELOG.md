@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add persistent collection controls, source freshness, manual refresh and automatic recovery after high system load.
 - Discover verified employer boards from alerts and check supported career feeds every twelve hours after an eligible match.
 - Import a single Greenhouse, Lever or Ashby posting by link, or paste a description for local analysis.
 - Add manual Remotive imports with source links, publication and sync times, and a six-hour cooldown.

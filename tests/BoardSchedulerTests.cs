@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using JobRadar.Api.Features.Collection;
 using JobRadar.Api.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -210,5 +211,72 @@ public sealed class BoardSchedulerTests : IDbContextFactory<JobRadarDb>, IDispos
         clock.Now = clock.Now.AddDays(1);
         await Scheduler().RunDueAsync(default);
         Assert.Equal(2, first.Calls.Count);
+    }
+
+    private sealed class Pressure : LoadMonitor
+    {
+        public bool Busy;
+        public override bool High() => Busy;
+    }
+
+    [Fact]
+    public async Task PreferencesSurviveRestartAndMissedIntervalsRunOnce()
+    {
+        CollectionPlan Open() => new(root.FullName, new ConfigurationBuilder().Build());
+        BoardScheduler Start(CollectionPlan plan) => new(new([A, C]), [first, other], this, clock, plan);
+        var settings = Open();
+        Assert.Equal(0, await Start(settings).RunDueAsync(default, "all"));
+        Assert.True(settings.Set("Greenhouse", new(true, 120)));
+        Assert.Equal(1, await Start(Open()).RunDueAsync(default));
+        Assert.Equal(clock.Now.UtcDateTime.AddHours(2), Read(A).NextRunAt);
+        clock.Now = clock.Now.AddHours(1);
+        Assert.True(settings.Set("Greenhouse", new(true, 60)));
+        Assert.Equal(1, await Start(Open()).RunDueAsync(default));
+        Assert.True(settings.Set("Greenhouse", new(false, 60)));
+        clock.Now = clock.Now.AddDays(4);
+        Assert.Equal(0, await Start(Open()).RunDueAsync(default, "all"));
+        Assert.True(settings.Set("Greenhouse", new(true, 60)));
+        Assert.Equal(1, await Start(Open()).RunDueAsync(default));
+        Assert.Equal(0, await Start(Open()).RunDueAsync(default));
+        Assert.Empty(other.Calls);
+    }
+
+    [Fact]
+    public async Task ManualRefreshIsScopedAndRespectsLimitsAndPressure()
+    {
+        var plan = new CollectionPlan(root.FullName, new ConfigurationBuilder().Build());
+        plan.Set("Greenhouse", new(true, 360));
+        plan.Set("Lever", new(true, 360));
+        var pressure = new Pressure { Busy = true };
+        var scheduler = new BoardScheduler(new([A, C]), [first, other], this, clock, plan, pressure);
+        Assert.Equal(0, await scheduler.RunDueAsync(default, "Greenhouse"));
+        pressure.Busy = false;
+        Assert.Equal(1, await scheduler.RunDueAsync(default, "Greenhouse"));
+        clock.Now = clock.Now.AddMinutes(14);
+        Assert.Equal(0, await scheduler.RunDueAsync(default, "Greenhouse"));
+        clock.Now = clock.Now.AddMinutes(1);
+        first.Response = () => Task.FromResult(new CollectionResult(RunStatus.RateLimited,
+            RetryAfter: TimeSpan.FromHours(8)));
+        Assert.Equal(1, await scheduler.RunDueAsync(default, "Greenhouse"));
+        Assert.Empty(other.Calls);
+        clock.Now = clock.Now.AddHours(7);
+        Assert.Equal(1, await scheduler.RunDueAsync(default, "all"));
+        Assert.Single(other.Calls);
+        Assert.Equal(2, first.Calls.Count);
+    }
+
+    [Fact]
+    public void InvalidIntervalsAndLockedProvidersCannotBeEnabled()
+    {
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            { ["Collection:Greenhouse"] = "false" }).Build();
+        var plan = new CollectionPlan(root.FullName, config);
+        Assert.False(plan.Set("Greenhouse", new(true, 60)));
+        Assert.False(plan.Set("Careers", new(true, 60)));
+        Assert.False(plan.Set("Adzuna", new(true, 60)));
+        Assert.False(plan.Set("Alerts", new(true, 29)));
+        Assert.False(plan.Set("Lever", new(true, 10081)));
+        plan.Record(new(clock.Now.UtcDateTime, null, clock.Now.AddHours(1).UtcDateTime));
+        Assert.Equal(plan.Mail, new CollectionPlan(root.FullName, config).Mail);
     }
 }

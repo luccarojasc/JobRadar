@@ -10,13 +10,13 @@ function render(path: string) {
 test('dashboard distinguishes unavailable metrics from zero', () => {
   const html = render('/')
   expect(html).toContain('<h1>Painel</h1>')
-  expect(html.match(/aria-label="Indisponível"/g)).toHaveLength(8)
+  expect(html.match(/aria-label="Indisponível"/g)).toHaveLength(7)
   expect(html).toContain('Consulte as oportunidades na seção Vagas')
 })
 
 test.each([
   ['/vagas', 'Vagas'], ['/preparacao', 'Preparação'], ['/candidaturas', 'Candidaturas'],
-  ['/perfil', 'Perfil e modelos'], ['/atalhos', 'Atalhos'],
+  ['/perfil', 'Perfil e modelos'], ['/configuracoes', 'Configurações'], ['/atalhos', 'Atalhos'],
 ])('highlights only the current page on %s', (path, label) => {
   const html = render(path)
   expect(html).toContain('<h1>' + label + '</h1>')

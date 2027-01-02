@@ -13,7 +13,7 @@ The Windows connector supports optional sign-in, an on-demand Inbox diagnostic a
 
 ## Alert import
 
-After sign-in, choose **Importar alertas** for one page. The optional process variable `Outlook__Alerts=true` requests one page at startup and every 30 minutes while the app runs. Default is off. Disconnecting stops mailbox access. This importer has its own protected cursor and commits listings before advancing it.
+After sign-in, choose **Importar alertas** for one page. The optional process variable `Outlook__Alerts=true` enables polling by default, with a 30-minute interval editable in **Configurações**. Default is off. Disconnecting stops mailbox access. This importer has its own protected cursor and commits listings before advancing it.
 
 Both sender addresses must match the same supported provider and the subject must resemble an alert. These checks are heuristics, not proof of sender authenticity. Report markers, replies and application updates are excluded. Only direct HTTPS job links for the identified provider are parsed in memory. The importer never follows links or loads remote resources.
 

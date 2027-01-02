@@ -1,4 +1,5 @@
 using JobRadar.Api.Features.Alerts;
+using JobRadar.Api.Features.Collection;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -41,16 +42,18 @@ public sealed class WindowsVault(string directory)
     }
 }
 
-public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, bool automatic)
+public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, CollectionPlan plan, TimeProvider clock)
 {
     private static readonly string[] Scopes = ["https://graph.microsoft.com/Mail.Read", "https://graph.microsoft.com/Mail.Send"];
     private readonly SemaphoreSlim gate = new(1, 1);
     private const string Checkpoint = "inbox:diagnostic";
     private bool Configured => Guid.TryParse(clientId, out var id) && id != Guid.Empty;
 
+    public bool Ready => OperatingSystem.IsWindows() && Configured && new WindowsVault(directory).Exists;
+
     public object Status() => new
     {
-        automatic,
+        automatic = plan["Alerts"].Enabled,
         supported = OperatingSystem.IsWindows(), configured = Configured,
         linked = OperatingSystem.IsWindows() && new WindowsVault(directory).Exists
     };
@@ -97,6 +100,9 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
                 return Results.NoContent();
             }
             if (action is not ("check" or "alerts") || !vault.Exists) return Results.Conflict();
+            var now = clock.GetUtcNow().UtcDateTime;
+            if (plan.Mail.Retry > now) return Results.StatusCode(429);
+            if (action == "alerts") plan.Record(plan.Mail with { Attempt = now, Retry = null });
             var state = vault.Read();
             if (state.ClientId != clientId) return Results.Conflict();
             cache = state.Cache;
@@ -113,11 +119,14 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
             var added = alerts is { Count: > 0 } ? await store.Import(alerts, ct) : 0;
             state.Cursors[checkpoint] = page.Cursor;
             vault.Write(state with { Cache = cache ?? throw new InvalidDataException() });
+            if (action == "alerts") plan.Record(new(now, clock.GetUtcNow().UtcDateTime));
             return Results.Ok(new { page.Accepted, page.Ignored, page.More, added });
         }
         catch (MsalUiRequiredException) { return Results.Unauthorized(); }
         catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)
         {
+            var retry = clock.GetUtcNow().UtcDateTime.AddMinutes(30);
+            plan.Record(plan.Mail with { Retry = reader.RetryAt > retry ? reader.RetryAt : retry });
             return Results.StatusCode(429);
         }
         catch (Exception)

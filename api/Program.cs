@@ -24,7 +24,9 @@ public partial class Program
         var db = scope.ServiceProvider.GetRequiredService<JobRadarDb>();
         await db.Database.MigrateAsync();
         if (scope.ServiceProvider.GetService<DiscardQueue>() is { } queue) await queue.Restore(db);
-        await ScoreCache.OnStartup(db);
+        if (host.Services.GetService<LoadMonitor>()?.High() == true)
+            host.Services.GetRequiredService<CollectionCycle>().RankingPending = true;
+        else await ScoreCache.OnStartup(db);
     }
 
     public static string DataDirectory()
@@ -65,11 +67,13 @@ public partial class Program
         {
             AllowAutoRedirect = false, UseCookies = false
         });
-        var automaticAlerts = builder.Configuration.GetValue<bool>("Outlook:Alerts");
+        builder.Services.AddSingleton(new CollectionPlan(dataDirectory ?? DataDirectory(), builder.Configuration));
+        builder.Services.AddSingleton<LoadMonitor>();
+        builder.Services.AddSingleton<CollectionCycle>();
         builder.Services.AddSingleton<AlertStore>();
-        if (automaticAlerts) builder.Services.AddHostedService<AlertWorker>();
         builder.Services.AddSingleton(sp => new OutlookSession(dataDirectory ?? DataDirectory(),
-            builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>(), sp.GetRequiredService<AlertStore>(), automaticAlerts));
+            builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>(), sp.GetRequiredService<AlertStore>(),
+            sp.GetRequiredService<CollectionPlan>(), sp.GetRequiredService<TimeProvider>()));
         builder.Services.AddSingleton<DiscardQueue>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscardQueue>());
         builder.Services.AddSingleton(TimeProvider.System);
@@ -80,7 +84,7 @@ public partial class Program
 
         void AddCollector<T>(Provider provider) where T : class, IBoardCollector
         {
-            if (!builder.Configuration.GetValue<bool>($"Collection:{provider}")) return;
+            if (builder.Configuration.GetValue<bool?>($"Collection:{provider}") == false) return;
             builder.Services.AddHttpClient<IBoardCollector, T>(provider.ToString(), client =>
             {
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("JobRadar/0.2");
@@ -127,6 +131,10 @@ public partial class Program
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
         app.MapStatus();
+        app.MapGet("/api/collection", (CollectionCycle cycle, JobRadarDb db, CancellationToken ct) => cycle.Status(db, ct));
+        app.MapPut("/api/collection/{key}", (string key, Rule rule, CollectionPlan plan) =>
+            plan.Set(key, rule) ? Results.NoContent() : Results.BadRequest());
+        app.MapPost("/api/collection/{key}", (string key, CollectionCycle cycle, CancellationToken ct) => cycle.Run(key, ct));
         app.MapGet("/api/outlook", (OutlookSession session) => session.Status());
         app.MapPost("/api/outlook/{action}", (string action, MailCommand command, OutlookSession session, CancellationToken ct) =>
             session.Run(action, command.Address?.Trim(), ct));
