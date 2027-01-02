@@ -17,8 +17,12 @@ public sealed class BoardScheduler(BoardCatalog catalog, IEnumerable<IBoardColle
         try
         {
             await using var db = await factory.CreateDbContextAsync(cancellation);
+            if (catalog.RequireAreas && !await db.Preferences.AnyAsync(p => p.AreaWeightsJson != "{}", cancellation))
+                return;
             var sources = await db.Sources.ToDictionaryAsync(s => s.SourceKey, cancellation);
-            var boards = catalog.Boards.Distinct().Where(b => adapters.ContainsKey(b.Provider)).ToArray();
+            IEnumerable<Board> leads = adapters.ContainsKey(Provider.Greenhouse)
+                ? await Discovery.FromAlerts(db, sources, cancellation) : [];
+            var boards = catalog.Boards.Concat(leads).Distinct().Where(b => adapters.ContainsKey(b.Provider)).ToArray();
             var start = Now;
             var offset = 0;
             foreach (var board in boards)
@@ -29,6 +33,10 @@ public sealed class BoardScheduler(BoardCatalog catalog, IEnumerable<IBoardColle
                     SourceKey = board.Key, Kind = board.Provider.ToString(),
                     Enabled = true, NextRunAt = start.AddMinutes(offset++)
                 };
+                // A newly discovered board must also respect provider-wide backoff.
+                var cooldown = sources.Values.Where(s => s.Kind == source.Kind &&
+                    s.LastErrorCode == nameof(RunStatus.RateLimited)).Max(s => s.NextRunAt);
+                if (cooldown > source.NextRunAt) source.NextRunAt = cooldown;
                 db.Sources.Add(source);
                 sources.Add(board.Key, source);
             }
@@ -73,7 +81,8 @@ public sealed class BoardScheduler(BoardCatalog catalog, IEnumerable<IBoardColle
             source.LastSuccessAt = now;
             source.LastErrorCode = null;
             source.Cursor = result.Cursor;
-            source.NextRunAt = source.Enabled ? now + Interval : null;
+            var cadence = board.IsCareerPage ? TimeSpan.FromHours(12) : Interval;
+            source.NextRunAt = source.Enabled ? now + cadence : null;
         }
         else
         {

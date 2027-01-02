@@ -2,6 +2,14 @@
 
 **Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
+## Descoberta de empresas
+
+Salve as áreas e os pesos em **Perfil e modelos**. A descoberta aguarda essa configuração e depende de uma fonte habilitada. Na versão interna, os coletores ficam desligados por padrão. Consulte o [catálogo de empresas](boards.md) para verificar a cobertura.
+
+O JobRadar verifica quadros conhecidos e reconhece empresas do catálogo em alertas importados. O acompanhamento começa quando a primeira consulta completa confirma uma vaga elegível em uma das suas áreas. A importação manual não cadastra empresas.
+
+Os quadros comuns são consultados a cada seis horas. As páginas de carreiras da Stripe e da Brex usam a API pública do Greenhouse a cada 12 horas. Se o provedor pedir uma pausa maior, o sistema aguarda.
+
 ## Importar uma vaga
 
 Em **Vagas → Importar uma vaga**, use um link direto de anúncio público do Greenhouse, Lever ou Ashby. Para outras fontes, deixe o link vazio e cole a descrição. Clique em **Importar para análise**. A vaga recebe uma nota se houver perfil. Sem perfil, consulte **Revisar**.

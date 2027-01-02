@@ -16,3 +16,22 @@ Discovery begins only when a provider adapter is registered. A complete first pr
 Initial probes start one minute apart. The worker waits one minute after each pass and processes at most one due board per provider per pass. Failed or partial probes retry after 15 minutes, then six hours on repeated failure. A longer provider delay takes precedence. Rate limits defer other enabled boards of that provider.
 
 Lever imports pages of 50 records. A repeated ID, a failed page or reaching the 200-page safety limit without a final short page prevents the entire import. A first-page HTTP 404 leaves earlier listings untouched. Retry after one day and then weekly for consecutive 404s. The historical Voxy identifier returned 404 during verification and remains a discovery candidate only.
+
+## Career feeds and alert leads
+
+Production discovery waits for saved area weights. The scheduler uses the [Greenhouse Job Board API](https://developers.greenhouse.io/job-board.html) for the following verified identifiers. The Greenhouse switch and rate limit cover both regular boards and company career feeds. There is no crawling of corporate pages.
+
+| Company | Public feed | Trigger | Interval after eligibility |
+| --- | --- | --- | --- |
+| Stone | [stone](https://boards-api.greenhouse.io/v1/boards/stone/jobs) | Initial | 6 hours |
+| Wellhub | [gympass](https://boards-api.greenhouse.io/v1/boards/gympass/jobs) | Initial | 6 hours |
+| Stripe | [stripe](https://boards-api.greenhouse.io/v1/boards/stripe/jobs) | Initial | 12 hours |
+| Brex | [brex](https://boards-api.greenhouse.io/v1/boards/brex/jobs) | Alert | 12 hours |
+| Cloudflare | [cloudflare](https://boards-api.greenhouse.io/v1/boards/cloudflare/jobs) | Alert | 6 hours |
+| Wildlife Studios | [wildlifestudios](https://boards-api.greenhouse.io/v1/boards/wildlifestudios/jobs) | Alert | 6 hours |
+
+An open, non-discarded mail alert can trigger a probe through an exact company name match ignoring case and surrounding spaces. Unknown names and manual imports cannot add employers. An alert never supplies a request URL. Only the public board can confirm eligibility.
+
+A pending source has no successful snapshot. Its retries survive restarts. Only an enabled source with a successful snapshot represents ongoing monitoring. The first complete snapshot must contain an eligible opening in a saved area. Once monitored, a board stays independent of the alert.
+
+Stripe and Brex publish their own career links in the feed. Every URL must match the expected company host, path and posting ID. A mismatch makes the snapshot partial and leaves existing listings untouched. The current directory is finite and requires verified entries for additional employers.
