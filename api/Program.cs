@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Dashboard;
 using JobRadar.Api.Features.Applications;
 using JobRadar.Api.Features.Resumes;
 using JobRadar.Api.Features.Aggregators;
@@ -150,6 +151,7 @@ public partial class Program
             new { code = await source.Run(ct) });
         app.MapJobActions();
         app.MapApplicationBoard();
+        app.MapDashboard();
         app.MapNotes();
         app.MapProfile();
         app.MapAnswers();

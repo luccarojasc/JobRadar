@@ -53,6 +53,8 @@ export function Collection({ settings = false }: { settings?: boolean }) {
     } catch { setMessage('Operação não concluída. Confira a conexão e tente novamente.') }
     finally { setBusy(false) }
   }
+  const latest = [data?.remotive, ...(data?.rows.map(row => row.last) ?? [])]
+    .filter((value): value is string => !!value).sort().at(-1)
   return <>
     {settings && <><h1>Configurações</h1>
       <p>Ative as fontes desejadas e salve cada linha. Os intervalos são em minutos, até 10.080 (7 dias).</p>
@@ -64,6 +66,7 @@ export function Collection({ settings = false }: { settings?: boolean }) {
         {settings ? <button disabled={busy || !data} onClick={() => send('all')}>Atualizar fontes ativas</button>
           : <Link to="/configuracoes" className="underline">Configurar fontes</Link>}
       </div>
+      {!settings && data && <p className="mt-2">{last(latest ?? null)}</p>}
       {data?.high && <p>Carga alta. A coleta será retomada automaticamente.</p>}
       <p role="status" className="my-2">{message}</p>
       {data?.rows.map(row => {

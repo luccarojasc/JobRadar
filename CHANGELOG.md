@@ -4,6 +4,7 @@
 
 ### Added
 
+- Show live dashboard counts and a response rate grouped by submission date.
 - Apply unambiguous Outlook recruitment updates to a uniquely linked tracked application.
 - Edit independent job and application notes and inspect the persisted stage history.
 - Add the five-column application board with sixteen drop destinations and explicit submission confirmation.
