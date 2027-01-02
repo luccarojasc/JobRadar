@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.WebUtilities;
 
 namespace JobRadar.Api.Features.Alerts;
 
-public enum AlertSource { LinkedIn, Gupy, Indeed }
+public enum AlertSource { LinkedIn, Gupy, Indeed, Glassdoor, Vagas, Wellfound }
 public record Opening(AlertSource Source, string Key, string Url, string Title, string? Company, string? Location);
 
 public static class AlertParser
@@ -21,13 +21,16 @@ public static class AlertParser
         if (Domain(domain, "gupy.io")) return AlertSource.Gupy;
         if (Domain(domain, "indeed.com") || Domain(domain, "indeedmail.com") ||
             Domain(domain, "indeed.com.br")) return AlertSource.Indeed;
+        if (Domain(domain, "glassdoor.com") || Domain(domain, "glassdoor.com.br")) return AlertSource.Glassdoor;
+        if (Domain(domain, "vagas.com.br")) return AlertSource.Vagas;
+        if (Domain(domain, "wellfound.com")) return AlertSource.Wellfound;
         return null;
     }
 
     public static AlertSource? Identify(string? from, string? sender, string? subject)
     {
         if (subject is not { Length: > 0 and <= 500 } ||
-            !Regex.IsMatch(subject, @"\b(vagas?|jobs?|opportunities|oportunidades?|recomendaç[ãõ]o|recomendações|recommended|alertas?)\b",
+            !Regex.IsMatch(subject, @"\b(vagas?|jobs?|opportunities|oportunidades?|recomendaç[ãõ]o|recomendações|recommended|alertas?|empregos?|job matches)\b",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant) ||
             Regex.IsMatch(subject, @"^\s*(re|fw|fwd|enc):|\b(candidatura|entrevista|application|interview)\b",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)) return null;
@@ -60,6 +63,28 @@ public static class AlertParser
             var id = query.TryGetValue("jk", out var keys) ? keys.ToString() : null;
             if (id != null && Regex.IsMatch(id, @"\A[0-9a-fA-F]{16}\z"))
                 return (id.ToLowerInvariant(), "https://" + host + "/viewjob?jk=" + id.ToLowerInvariant());
+        }
+        if (source == AlertSource.Glassdoor &&
+            host is "glassdoor.com" or "www.glassdoor.com" or "glassdoor.com.br" or "www.glassdoor.com.br")
+        {
+            var detail = Regex.IsMatch(path, @"^/job-listing/[a-zA-Z0-9_%.-]+\.htm$");
+            if (!detail && path is not ("/partner/jobListing.htm" or "/Job/jobListing.htm")) return null;
+            var ids = QueryHelpers.ParseQuery(url.Query)
+                .Where(pair => pair.Key.Equals("jl", StringComparison.OrdinalIgnoreCase) ||
+                    pair.Key.Equals("jobListingId", StringComparison.OrdinalIgnoreCase))
+                .SelectMany(pair => pair.Value).ToArray();
+            if (ids.Length != 1 || ids[0] is not { } id || !Regex.IsMatch(id, @"\A[0-9]{1,20}\z")) return null;
+            return (id, "https://" + host + path + (detail ? "?jl=" : "?jobListingId=") + id);
+        }
+        if (source == AlertSource.Vagas && host is "vagas.com.br" or "www.vagas.com.br")
+        {
+            var match = Regex.Match(path, @"^/(?:vagas/)?v([0-9]{1,20})(?:/[a-zA-Z0-9_%.-]+)?$");
+            if (match.Success) return (match.Groups[1].Value, "https://www.vagas.com.br" + path);
+        }
+        if (source == AlertSource.Wellfound && host is "wellfound.com" or "www.wellfound.com")
+        {
+            var match = Regex.Match(path, @"^/(?:company/[a-zA-Z0-9_-]+/)?jobs/([0-9]{1,20})(?:-[a-zA-Z0-9_%.-]+)?$");
+            if (match.Success) return (match.Groups[1].Value, "https://wellfound.com" + path);
         }
         return null;
     }

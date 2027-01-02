@@ -35,7 +35,7 @@ Open **Vagas** to filter and page through imported jobs. Opening details records
 
 Use **Perfil e modelos** to edit a local profile, skill levels and search preferences. Saving recalculates open jobs. Inspect the cached breakdown at `GET /api/jobs/{id}/score`.
 
-See [dedicated Outlook setup](docs/outlook.md) for the optional Windows sign-in and separate Inbox checks and alert imports (LinkedIn, Gupy and Indeed).
+See [dedicated Outlook setup](docs/outlook.md) for the optional Windows sign-in and separate Inbox checks and alert imports (LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com and Wellfound).
 
 ## Local database
 

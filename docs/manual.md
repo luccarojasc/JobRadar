@@ -14,7 +14,9 @@ Em **Perfil e modelos**, abra **Outlook**. O recurso exige Windows e o [registro
 
 As permissões delegadas permitem ler a caixa postal inteira e enviar mensagens. Nesta versão, **Verificar Caixa de Entrada** consulta uma página por vez e mostra somente quantidades. A verificação ignora cópias de relatórios, mensagens próprias e rascunhos. Não envia ou altera mensagens.
 
-**Importar alertas** consulta uma página de mensagens e busca o conteúdo dos alertas reconhecidos do LinkedIn, Gupy e Indeed. A importação salva os campos extraídos da vaga e o link direto, sem guardar o corpo do e-mail. Se houver mais páginas, clique novamente. Em **Vagas**, use **Atualizar lista**. O diagnóstico e a importação avançam separadamente.
+**Importar alertas** consulta uma página de mensagens e busca o conteúdo dos alertas reconhecidos do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound. A importação salva os campos extraídos da vaga e o link direto, sem guardar o corpo do e-mail. Se houver mais páginas, clique novamente. Em **Vagas**, use **Atualizar lista**. O diagnóstico e a importação avançam separadamente.
+
+Ao atualizar para a versão com seis fontes, o JobRadar volta ao início da consulta de alertas para localizar mensagens antigas que ainda estão na Caixa de Entrada. Vagas já importadas da mesma fonte mantêm seu histórico.
 
 Para consultar uma página ao iniciar e a cada 30 minutos, configure `Outlook__Alerts=true` antes de abrir o aplicativo. Por padrão, a importação é manual. Links indiretos e formatos desconhecidos podem ficar de fora. A ausência de novos alertas não encerra vagas.
 
