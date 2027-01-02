@@ -47,6 +47,8 @@ Adzuna is disabled. Only synthetic responses have been tested. Plan limits, perm
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.
 
+Open **Configurações** to enable or pause automatic sources, adjust intervals and request a refresh. Saved settings override initial defaults. Explicit false environment flags lock their sources off.
+
 The scheduler uses [public board identifiers](docs/boards.md) for discovery. Greenhouse, Lever and Ashby are off by default. For an internal probe, set `Collection__Greenhouse=true`, `Collection__Lever=true` or `Collection__Ashby=true` before launch. Initial discovery continues polling boards with eligible openings matching a saved area. Save a profile before discovery.
 Greenhouse also supports [verified career feeds and alert leads](docs/boards.md#career-feeds-and-alert-leads). Discovery waits for configured profile areas.
 

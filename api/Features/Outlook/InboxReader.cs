@@ -9,6 +9,7 @@ namespace JobRadar.Api.Features.Outlook;
 public sealed record InboxPage(int Accepted, int Ignored, bool More, string Cursor);
 public sealed class InboxReader(HttpClient http)
 {
+    public DateTime? RetryAt { get; private set; }
     private const string Graph = "https://graph.microsoft.com/v1.0/me/mailFolders/";
     private sealed record Folder(string Id);
     private sealed record MailAddress(string? Address);
@@ -28,6 +29,8 @@ public sealed class InboxReader(HttpClient http)
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Headers.Add("Prefer", "odata.maxpagesize=25");
         using var response = await http.SendAsync(request, ct);
+        var retry = response.Headers.RetryAfter;
+        RetryAt = retry?.Date?.UtcDateTime ?? DateTime.UtcNow + retry?.Delta;
         if (response.StatusCode != HttpStatusCode.OK)
             throw new HttpRequestException("Mailbox read unavailable.", null, response.StatusCode);
         return await response.Content.ReadFromJsonAsync<T>(ct) ?? throw new InvalidDataException();

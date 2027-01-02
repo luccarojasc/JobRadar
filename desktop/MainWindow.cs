@@ -68,7 +68,7 @@ internal sealed class MainWindow : Form
                 await Task.Delay(200);
                 if (IsDisposed) return;
                 var ready = await core.ExecuteScriptAsync("""
-                    document.querySelector('[role=status]')?.textContent === 'Conectado à API local.'
+                    document.querySelector('footer [role=status]')?.textContent === 'Conectado à API local.'
                       && !!document.querySelector('button.theme:enabled')
                     """);
                 if (ready != "true") continue;

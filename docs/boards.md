@@ -35,3 +35,9 @@ An open, non-discarded mail alert can trigger a probe through an exact company n
 A pending source has no successful snapshot. Its retries survive restarts. Only an enabled source with a successful snapshot represents ongoing monitoring. The first complete snapshot must contain an eligible opening in a saved area. Once monitored, a board stays independent of the alert.
 
 Stripe and Brex publish their own career links in the feed. Every URL must match the expected company host, path and posting ID. A mismatch makes the snapshot partial and leaves existing listings untouched. The current directory is finite and requires verified entries for additional employers.
+
+## Scheduling controls
+
+The intervals above are defaults. Local settings can change them from 60 minutes to seven days for boards and from 30 minutes to seven days for Outlook. Explicit false flags disable the corresponding controls. Greenhouse and career pages share an adapter and a one-minute minimum gap between board attempts. Manual refresh can advance a healthy board by targeting it at least 15 minutes after its last attempt. Initial stagger, error delays and provider limits still apply.
+
+The collection cycle serializes board and automatic alert checks. It checks load before each board and the alert pass. Windows reports processor utilization between samples and physical memory pressure. CPU use above 90% or memory at 90% or higher defers new work. Other systems use the runtime high-memory threshold. Active transactions finish. Missed intervals are coalesced on resume. Startup ranking can wait for a lighter pass. Direct user edits and single-job imports remain interactive.

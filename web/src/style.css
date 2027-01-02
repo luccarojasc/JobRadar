@@ -55,7 +55,7 @@ section > h2:first-child { padding-bottom: 14px; border-bottom: 1px solid var(--
 .empty a { font-weight: 600; margin-top: 10px; }
 footer { border-top: 1px solid var(--line); padding: 16px 0; }
 .notice { position: absolute; top: 76px; right: 4%; background: var(--surface); padding: 12px; border: 1px solid var(--line); }
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   .bar { flex-wrap: wrap; padding-block: 12px; gap: 12px; }
   .menu { display: flex; margin-left: auto; }
   nav { display: none; order: 1; flex-basis: 100%; }
@@ -151,3 +151,7 @@ footer { border-top: 1px solid var(--line); padding: 16px 0; }
   background: var(--header); color: white; border: 1px solid #476483; border-radius: 12px; margin-top: 6px; }
 .undo span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .undo button { flex-shrink: 0; color: #77ecd4; }
+.source-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; border-top: 1px solid var(--line); padding: 12px 0; }
+.source-row input[type=number] { width: 86px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); }
+.collection :disabled { opacity: .6; cursor: default; }
+.collection fieldset { min-width: 0; }

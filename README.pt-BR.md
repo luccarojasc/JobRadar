@@ -47,6 +47,8 @@ A Adzuna está desativada. Os testes usam respostas simuladas. Ainda é preciso 
 
 Execute `dotnet run --project api` para aplicar as migrações do EF Core antes de iniciar a API. No Windows, o arquivo SQLite fica em `%LOCALAPPDATA%\JobRadar\JobRadar.db`. O banco começa vazio. Os testes usam diretórios temporários.
 
+Abra **Configurações** para ativar, pausar, ajustar intervalos e solicitar uma atualização. Preferências salvas substituem os valores iniciais. Variáveis explicitamente definidas como `false` bloqueiam as respectivas fontes.
+
 O agendador usa [identificadores públicos](docs/boards.md) para descobrir empresas. Greenhouse, Lever e Ashby ficam desativados por padrão. Para um teste interno, defina `Collection__Greenhouse=true`, `Collection__Lever=true` ou `Collection__Ashby=true` antes de iniciar. Salve o perfil antes da descoberta. A primeira coleta mantém ativos os quadros com vagas elegíveis em áreas do perfil.
 O Greenhouse também atende [páginas de carreira e empresas reconhecidas em alertas](docs/boards.md#career-feeds-and-alert-leads). A descoberta aguarda a configuração das áreas do perfil.
 

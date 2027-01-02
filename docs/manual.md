@@ -2,6 +2,22 @@
 
 **Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
+## Configurações de coleta
+
+Em **Configurações**, marque **Ativar**, escolha o intervalo em minutos e clique em **Salvar** na linha da fonte. Desmarque e salve para pausar. O aplicativo guarda as escolhas em `collection.json` na pasta de dados. Um bloqueio explícito pelo ambiente tem prioridade.
+
+| Fonte | Padrão | Mínimo automático |
+| --- | --- | --- |
+| Greenhouse, Lever e Ashby | 360 min | 60 min |
+| Páginas de carreira | 720 min | 60 min |
+| Alertas do Outlook | 30 min | 30 min |
+
+O máximo é sete dias. Salve as áreas do perfil para consultar quadros. Para alertas, conecte a conta dedicada no Windows. Remotive continua manual em **Vagas** e Adzuna permanece desativada.
+
+**Atualizar fontes ativas** solicita uma rodada. **Atualizar** na linha limita a consulta àquela fonte. O agendador consulta até um quadro por provedor em cada rodada. Greenhouse e páginas de carreira compartilham essa capacidade. Para antecipar uma consulta concluída, aguarde 15 minutos. Limites do provedor, pausas por erro e consultas em andamento continuam valendo. **Atualizar lista** em Vagas apenas relê os dados locais.
+
+O **Painel** exibe o sucesso mais recente entre os quadros ativos de cada grupo e avisa sobre falhas. O agendador verifica pendências a cada minuto após a rodada anterior, sem repetir todos os horários perdidos. Sob carga alta, adia novas consultas agendadas e o recálculo pendente da inicialização. Operações em andamento podem terminar. A retomada é automática.
+
 ## Descoberta de empresas
 
 Salve as áreas e os pesos em **Perfil e modelos**. A descoberta aguarda essa configuração e depende de uma fonte habilitada. Na versão interna, os coletores ficam desligados por padrão. Consulte o [catálogo de empresas](boards.md) para verificar a cobertura.
@@ -47,7 +63,7 @@ As permissões delegadas permitem ler a caixa postal inteira e enviar mensagens.
 
 Ao atualizar para a versão com seis fontes, o JobRadar volta ao início da consulta de alertas para localizar mensagens antigas que ainda estão na Caixa de Entrada. Vagas já importadas da mesma fonte mantêm seu histórico.
 
-Para consultar uma página ao iniciar e a cada 30 minutos, configure `Outlook__Alerts=true` antes de abrir o aplicativo. Por padrão, a importação é manual. Links indiretos e formatos desconhecidos podem ficar de fora. A ausência de novos alertas não encerra vagas.
+Para iniciar com a consulta automática de alertas habilitada, configure `Outlook__Alerts=true` antes de abrir o aplicativo. Por padrão, a importação é manual. Links indiretos e formatos desconhecidos podem ficar de fora. A ausência de novos alertas não encerra vagas.
 
 **Desconectar neste dispositivo** remove a sessão protegida e os pontos de retomada locais. Para revogar o consentimento, use também as configurações da conta Microsoft.
 
