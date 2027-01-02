@@ -2,6 +2,14 @@
 
 **Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
+## Remotive
+
+Em **Vagas**, abra **Remotive · Importação manual** e clique em **Importar da Remotive**. A consulta pública busca até 100 anúncios recentes, sem enviar seu perfil. Confira também **Revisar**. A ausência de uma vaga nessa lista parcial não encerra o anúncio.
+
+A [API pública da Remotive](https://github.com/remotive-com/remote-jobs-api) disponibiliza anúncios com 24 horas de atraso. Nos detalhes, confira a publicação e a última sincronização local separadamente. Datas sem fuso são interpretadas como UTC. Use **Vaga via Remotive** para abrir o original. Verifique as restrições de localização antes de se candidatar.
+
+Cada tentativa reserva pelo menos seis horas, mesmo se falhar. O intervalo persiste ao reiniciar. **Atualizar lista** consulta apenas o banco local. O fluxo foi testado com dados simulados. A validação com uma resposta real ainda está pendente.
+
 ## Adzuna
 
 Em **Vagas**, abra **Adzuna · Desativada** para consultar o motivo. O aplicativo não consulta a Adzuna nem solicita credenciais. O link **Vaga via Adzuna** na lista e nos detalhes foi testado com vagas fictícias. A ativação depende da validação do plano gratuito, das cotas, dos campos permitidos e das regras de atribuição.

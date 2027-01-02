@@ -10,6 +10,7 @@ type Pay = {
   grossMonthlyBrlMinCents?: number | null, grossMonthlyBrlMaxCents?: number | null
 }
 type Job = Pay & {
+  remotive?: { originalUrl: string, publishedAt: string, lastSeenAt: string } | null
   id: number, saved: boolean, adzuna?: string | null, title: string, company: string, area: string | null, mode: string | null,
   location: string | null, overallScore: number | null, technicalPercent: number | null, viewed: boolean,
   previous: { title: string, submittedAt: string, closedAt: string | null } | null
@@ -49,6 +50,45 @@ export function external(value: string | null) {
   } catch { return }
 }
 
+export function RemotiveLink({ source, details }: { source: Job['remotive'], details?: boolean }) {
+  if (!source) return null
+  const href = external(source.originalUrl)
+  if (!href || !href.startsWith('https://remotive.com/remote-jobs/')) return null
+  return <div className="text-sm">
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline"
+      onClick={e => e.stopPropagation()}>Vaga via Remotive <ExternalLink className="inline" size={13}/></a>
+    {details && <p>Publicação na Remotive em {new Date(source.publishedAt).toLocaleString('pt-BR')}.
+      {' '}Última sincronização local em {new Date(source.lastSeenAt).toLocaleString('pt-BR')}.
+      {' '}A API pública disponibiliza as vagas com 24 horas de atraso.</p>}
+  </div>
+}
+
+function RemotiveImport({ refresh }: { refresh: () => void }) {
+  const [running, setRunning] = useState(false)
+  const [status, setStatus] = useState('')
+  async function run() {
+    setRunning(true)
+    setStatus('Consultando a Remotive…')
+    try {
+      const response = await fetch('/api/remotive', { method: 'POST' })
+      if (!response.ok) throw new Error()
+      const { code } = await response.json()
+      if (code === 'complete') {
+        setStatus('Consulta concluída. Confira também a aba Revisar.')
+        refresh()
+      } else if (code === 'deferred') setStatus('Aguarde o intervalo de consulta ou o prazo indicado pela Remotive.')
+      else setStatus('A Remotive não retornou uma lista válida. Tente mais tarde.')
+    } catch { setStatus('Falha ao consultar a Remotive.') }
+    finally { setRunning(false) }
+  }
+  return <details className="mt-3 text-sm">
+    <summary className="cursor-pointer">Remotive · Importação manual</summary>
+    <p>Até 100 vagas recentes por consulta, com atraso de 24 horas na origem. Intervalo mínimo de 6 horas.</p>
+    <button disabled={running} onClick={run}>Importar da Remotive</button>
+    <p role="status">{status}</p>
+  </details>
+}
+
 export function Attribution({ link }: { link?: string | null }) {
   const href = external(link ?? null)
   if (!href) return null
@@ -83,6 +123,7 @@ function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act })
       <button onClick={close}><X size={16}/>Fechar</button>
     </div>
     <p>{[job.company, job.location, job.mode, salary(job), info?.contract, info?.workLanguage].filter(Boolean).join(' · ')}</p>
+    <RemotiveLink source={job.remotive} details/>
     <Attribution link={job.adzuna}/>
     {info && <Actions job={job} act={act}/>}
     {job.previous && <p className="history">Envio anterior em {new Date(job.previous.submittedAt).toLocaleDateString('pt-BR')} para {job.previous.title}
@@ -187,6 +228,7 @@ export function Feed() {
       <summary className="cursor-pointer">Adzuna · Desativada</summary>
       <p>A coleta aguarda confirmação da cota gratuita, dos campos permitidos e das regras de atribuição.</p>
     </details>
+    <RemotiveImport refresh={() => refresh(n => n + 1)}/>
     {notices}
     <div className="tracks">
       {tracks.map(track => <button key={track} aria-pressed={query.track === track}
@@ -227,7 +269,7 @@ export function Feed() {
                 next?.querySelector('button')?.focus()
               }}>
                 {!job.viewed && <span aria-label="Não visualizada" role="img" className="unread"/>}{job.title}
-              </button><Attribution link={job.adzuna}/>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/></td>
+              </button><RemotiveLink source={job.remotive}/><Attribution link={job.adzuna}/>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/></td>
               <td data-label="Empresa">{job.company}</td><td data-label="Área">{job.area || '—'}</td>
               <td data-label="Salário">{salary(job)}</td><td data-label="Modalidade">{job.mode || '—'}</td>
               <td data-label="Localização">{job.location || '—'}</td>
