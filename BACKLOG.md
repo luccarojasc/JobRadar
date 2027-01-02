@@ -33,8 +33,8 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 
 - [x] JR-017 Connect the dedicated Outlook account and isolate report messages
 - [x] JR-018 Parse LinkedIn, Gupy and Indeed alerts
-- [ ] JR-019 Parse Glassdoor, Vagas.com and Wellfound alerts
-- [ ] JR-020 Enable Adzuna within the permitted plan and validate attribution
+- [x] JR-019 Parse Glassdoor, Vagas.com and Wellfound alerts
+- [ ] JR-020 Enable Adzuna within the permitted plan and validate attribution (simulation only, activation pending)
 - [ ] JR-021 Enable Remotive with attribution and source links
 - [ ] JR-022 Import supported job URLs and pasted descriptions
 - [ ] JR-023 Discover eligible employers and supported career pages

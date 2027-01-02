@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Adzuna;
 using System.Text.Json;
 using JobRadar.Api.Features.Scoring;
 using JobRadar.Api.Persistence;
@@ -98,6 +99,10 @@ public static class FeedEndpoints
                        job.Id, job.Title, item.Saved, Company = companyRow.Name, item.Area, item.Mode, job.Location,
                        job.OverallScore, job.TechnicalPercent, job.SalaryMinMinor, job.SalaryMaxMinor,
                        job.Currency, job.PayPeriod, job.GrossMonthlyBrlMinCents, job.GrossMonthlyBrlMaxCents,
+                       Adzuna = (from listing in db.Listings
+                                 join source in db.Sources on listing.SourceId equals source.Id
+                                 where listing.JobId == job.Id && listing.ClosedAt == null && source.SourceKey == AdzunaImport.SourceKey
+                                 select listing.OriginalUrl).FirstOrDefault(),
                        Viewed = job.ViewedAt != null,
                        Previous = item.PreviousId == null ? null :
                            new { other!.Title, submitted!.SubmittedAt, other.ClosedAt }
