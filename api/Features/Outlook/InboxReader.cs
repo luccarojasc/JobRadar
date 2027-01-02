@@ -18,7 +18,7 @@ public sealed class InboxReader(HttpClient http)
     private sealed record Body(string? ContentType, string? Content);
     private sealed record Message(string? Id, string? ParentFolderId, bool? IsDraft, string? Subject,
         Person? From, Person? Sender, Header[]? InternetMessageHeaders,
-        [property: JsonPropertyName("@removed")] object? Removed, Body? Body);
+        [property: JsonPropertyName("@removed")] object? Removed, Body? Body, DateTimeOffset? ReceivedDateTime);
     private sealed record Page(Message[]? Value,
         [property: JsonPropertyName("@odata.nextLink")] string? Next,
         [property: JsonPropertyName("@odata.deltaLink")] string? Delta);
@@ -65,13 +65,14 @@ public sealed class InboxReader(HttpClient http)
     }
 
     public async Task<InboxPage> Check(string token, string owner, string? cursor, CancellationToken ct,
-        List<Opening>? alerts = null)
+        List<Opening>? alerts = null, List<RecruitmentMessage>? updates = null)
     {
         var folder = await Get<Folder>(Graph + "inbox?$select=id", token, ct);
         if (string.IsNullOrWhiteSpace(folder.Id) || folder.Id.Any(c => !char.IsAsciiLetterOrDigit(c)
             && c is not ('-' or '_' or '=' or '+' or '/'))) throw new InvalidDataException();
         var first = Graph + Uri.EscapeDataString(folder.Id) +
             "/messages/delta?$select=id,parentFolderId,isDraft,subject,from,sender,internetMessageHeaders";
+        if (updates != null) first += ",receivedDateTime";
         var url = cursor ?? first;
         Validate(url, folder.Id);
         Page page;
@@ -100,6 +101,21 @@ public sealed class InboxReader(HttpClient http)
                 var jobs = AlertParser.Parse(provider, type, content);
                 if (jobs.Count == 0) continue;
                 alerts.AddRange(jobs);
+            }
+            if (updates != null)
+            {
+                if (!RecruitmentUpdates.Candidate(row.Subject!) || row.Id is "." or "..") continue;
+                var messageUrl = Graph + Uri.EscapeDataString(folder.Id) + "/messages/" +
+                    Uri.EscapeDataString(row.Id!) + "?$select=id,parentFolderId,isDraft,subject,from,sender,internetMessageHeaders,body,receivedDateTime";
+                Message message;
+                try { message = await Get<Message>(messageUrl, token, ct); }
+                catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.NotFound) { continue; }
+                if (row.Id != message.Id || !Incoming(message, owner, folder.Id) ||
+                    message.Body is not { ContentType: { } type, Content: { } content }) continue;
+                var update = RecruitmentUpdates.Parse(message.Subject!, message.From?.EmailAddress?.Address,
+                    message.Sender?.EmailAddress?.Address, message.ReceivedDateTime, type, content);
+                if (update == null) continue;
+                updates.Add(update);
             }
             accepted++;
         }

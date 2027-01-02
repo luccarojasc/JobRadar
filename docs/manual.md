@@ -218,3 +218,11 @@ Se o destino pressupõe um envio ainda sem registro, confirme apenas se você j�
 Edite a **Nota da vaga** nos detalhes de **Vagas**. Em **Candidaturas**, clique em **Notas e histórico** no cartão para editar essa mesma nota ou registrar uma **Nota da candidatura**. Cada campo tem seu próprio botão de salvamento. Para apagar uma nota, limpe o campo e salve.
 
 O painel mostra a etapa atual e os eventos registrados, do mais recente ao mais antigo, com data e hora locais. Para mudar a etapa, feche os detalhes e arraste o cartão no quadro.
+
+### Respostas de recrutamento no Outlook
+
+Em **Perfil e modelos → Outlook**, use **Verificar respostas de recrutamento** para consultar uma página da Caixa de Entrada. Em **Configurações**, você pode habilitar a consulta automática separadamente dos alertas. O intervalo inicial é de dez minutos.
+
+A atualização exige um assunto reconhecido, um remetente compatível e o link exato registrado de uma única candidatura acompanhada. A primeira versão reconhece assuntos explícitos em português e inglês para comprovante de recebimento, convite de entrevista ou teste e rejeição. A lista de remetentes cobre domínios selecionados do Greenhouse, Lever e Ashby e o domínio da empresa, quando já registrado. Convites exigem texto que confirme a intenção de convidar.
+
+Um comprovante compatível registra a data do envio. Um convite ligado a uma candidatura enviada registra a etapa e a primeira resposta substantiva. Uma rejeição genérica registra o resultado. Para contar como resposta substantiva, o texto deve mencionar a análise da candidatura. Mensagens ambíguas, repetidas ou anteriores à última etapa ficam no Outlook. **Sem retorno** continua sendo uma etapa manual. O conteúdo dos e-mails não fica no banco do JobRadar.

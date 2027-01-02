@@ -42,7 +42,7 @@ public sealed class WindowsVault(string directory)
     }
 }
 
-public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, CollectionPlan plan, TimeProvider clock)
+public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, RecruitmentUpdates recruitment, CollectionPlan plan, TimeProvider clock)
 {
     private static readonly string[] Scopes = ["https://graph.microsoft.com/Mail.Read", "https://graph.microsoft.com/Mail.Send"];
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -99,7 +99,7 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
                     cache ?? throw new InvalidDataException(), new()));
                 return Results.NoContent();
             }
-            if (action is not ("check" or "alerts") || !vault.Exists) return Results.Conflict();
+            if (action is not ("check" or "alerts" or "recruitment") || !vault.Exists) return Results.Conflict();
             var now = clock.GetUtcNow().UtcDateTime;
             if (plan.Mail.Retry > now) return Results.StatusCode(429);
             if (action == "alerts") plan.Record(plan.Mail with { Attempt = now, Retry = null });
@@ -112,15 +112,19 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
             var result = await app.AcquireTokenSilent(Scopes, account).ExecuteAsync(ct);
             if (result.Account.HomeAccountId.Identifier != state.Account) return Results.Unauthorized();
             // Replay older Inbox pages once for the expanded set of providers.
-            var checkpoint = action == "alerts" ? "inbox:alerts:v2" : Checkpoint;
+            var checkpoint = action switch { "alerts" => "inbox:alerts:v2", "recruitment" => "inbox:recruitment:v1", _ => Checkpoint };
             List<Opening>? alerts = action == "alerts" ? [] : null;
-            var page = await reader.Check(result.AccessToken, state.Owner, state.Cursors.GetValueOrDefault(checkpoint), ct, alerts);
+            List<RecruitmentMessage>? updates = action == "recruitment" ? [] : null;
+            if (updates != null) plan.RecordRecruitment(plan.Recruitment with { Attempt = now });
+            var page = await reader.Check(result.AccessToken, state.Owner, state.Cursors.GetValueOrDefault(checkpoint), ct, alerts, updates);
+            var changed = updates is { Count: > 0 } ? await recruitment.Apply(updates, ct) : 0;
             // Commit jobs first. Replaying a page after a cache write failure is safe.
             var added = alerts is { Count: > 0 } ? await store.Import(alerts, ct) : 0;
             state.Cursors[checkpoint] = page.Cursor;
             vault.Write(state with { Cache = cache ?? throw new InvalidDataException() });
             if (action == "alerts") plan.Record(new(now, clock.GetUtcNow().UtcDateTime));
-            return Results.Ok(new { page.Accepted, page.Ignored, page.More, added });
+            if (action == "recruitment") plan.RecordRecruitment(new(now, clock.GetUtcNow().UtcDateTime));
+            return Results.Ok(new { page.Accepted, page.Ignored, page.More, added, changed });
         }
         catch (MsalUiRequiredException) { return Results.Unauthorized(); }
         catch (HttpRequestException e) when (e.StatusCode == System.Net.HttpStatusCode.TooManyRequests)

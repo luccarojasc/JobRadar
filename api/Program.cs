@@ -73,9 +73,10 @@ public partial class Program
         builder.Services.AddSingleton<LoadMonitor>();
         builder.Services.AddSingleton<CollectionCycle>();
         builder.Services.AddSingleton<AlertStore>();
+        builder.Services.AddSingleton<RecruitmentUpdates>();
         builder.Services.AddSingleton(sp => new OutlookSession(dataDirectory ?? DataDirectory(),
             builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>(), sp.GetRequiredService<AlertStore>(),
-            sp.GetRequiredService<CollectionPlan>(), sp.GetRequiredService<TimeProvider>()));
+            sp.GetRequiredService<RecruitmentUpdates>(), sp.GetRequiredService<CollectionPlan>(), sp.GetRequiredService<TimeProvider>()));
         builder.Services.AddSingleton<DiscardQueue>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscardQueue>());
         builder.Services.AddSingleton(TimeProvider.System);
