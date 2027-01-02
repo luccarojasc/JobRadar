@@ -206,3 +206,9 @@ Clique em **Gerar rascunho da carta**. O aplicativo usa o cargo, a empresa e o p
 Em **Perfil e modelos → Banco de respostas**, adicione a pergunta, o idioma e o texto. Os modelos ficam no SQLite local. Use **Editar resposta** para atualizar o conteúdo ou confirmar a exclusão.
 
 Durante a revisão de uma vaga em **Preparação**, abra **Respostas para copiar**. Copie a resposta desejada ou use **Adaptar para esta vaga** para ajustar o texto antes de copiar. O ajuste fica disponível enquanto essa vaga estiver aberta. Para atualizar o modelo salvo, edite-o no perfil.
+
+### Quadro de candidaturas
+
+Abra **Candidaturas** para consultar as vagas salvas e os envios registrados. Arraste um cartão para uma das etapas que aparecem durante o movimento, inclusive na coluna atual. Pelo teclado, use **Espaço** para pegar o cartão, as **setas** para escolher a etapa, **Espaço** para soltar e **Esc** para cancelar.
+
+Se o destino pressupõe um envio ainda sem registro, confirme apenas se você já enviou a candidatura no site. As mudanças ficam salvas no SQLite. Uma candidatura enviada continua no quadro se o anúncio for encerrado.

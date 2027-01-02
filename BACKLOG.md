@@ -54,7 +54,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 
 - [x] JR-030 Prepare multiple roles and review one at a time
 - [x] JR-031 Manage reusable answers and copy individual responses
-- [ ] JR-032 Open the original form, show prior activity and confirm submission once
+- [x] JR-032 Open the original form, show prior activity and confirm submission once
 
 ## v0.7.0 · Application tracking
 

@@ -155,3 +155,13 @@ footer { border-top: 1px solid var(--line); padding: 16px 0; }
 .source-row input[type=number] { width: 86px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); }
 .collection :disabled { opacity: .6; cursor: default; }
 .collection fieldset { min-width: 0; }
+
+.application-board { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: .75rem; overflow-x: auto; padding-bottom: .75rem; }
+.board-column { min-height: 13rem; border: 1px solid var(--line); border-radius: .75rem; padding: .75rem; background: var(--surface); }
+.board-column h2 { font-size: 1rem; margin-bottom: .75rem; }
+.board-column h2 small { margin-left: .35rem; }
+.board-tile { display: block; text-align: left; width: 100%; margin-bottom: .5rem; padding: .65rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--bg); color: var(--ink); touch-action: none; cursor: grab; }
+.board-tile:focus-visible { outline: 2px solid currentColor; }
+.board-destinations { display: grid; gap: .3rem; margin-bottom: .5rem; }
+.board-target { border: 1px dashed currentColor; border-radius: .4rem; padding: .35rem; }
+.board-target-active { outline: 2px solid currentColor; font-weight: 700; }
