@@ -4,6 +4,7 @@
 
 ### Added
 
+- Draft a local cover letter in Portuguese or English after the applicant confirms it is required.
 - Export reviewed LaTeX résumés as PDFs after validating the single-page limit.
 - Preview job-specific résumé ordering and optional skill selection from marked LaTeX blocks without changing the saved base.
 - Manage local Portuguese and English LaTeX résumé bases per area, with exact language selection and stale edit protection.
