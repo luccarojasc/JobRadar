@@ -165,3 +165,19 @@ footer { border-top: 1px solid var(--line); padding: 16px 0; }
 .board-destinations { display: grid; gap: .3rem; margin-bottom: .5rem; }
 .board-target { border: 1px dashed currentColor; border-radius: .4rem; padding: .35rem; }
 .board-target-active { outline: 2px solid currentColor; font-weight: 700; }
+
+:where(button, a, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+header :focus-visible { outline-color: #63ebce; }
+.skip-content { position: fixed; z-index: 10; inset: .5rem auto auto .5rem; transform: translateY(-150%); }
+.skip-content:focus { transform: none; }
+.application-board { max-width: 100%; }
+@media (max-width: 600px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
+  .filters label:first-child { grid-column: 1 / -1; }
+  .vacancy textarea { max-width: 100%; }
+  .vacancy dl div { flex-wrap: wrap; gap: 4px; }
+  .application-board { grid-template-columns: repeat(5, minmax(190px, 75vw)); }
+}
