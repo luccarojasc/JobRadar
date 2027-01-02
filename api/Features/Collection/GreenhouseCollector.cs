@@ -19,8 +19,8 @@ public sealed class GreenhouseCollector(HttpClient client, IDbContextFactory<Job
     public Provider Provider => Provider.Greenhouse;
 
     private sealed record Metadata(int? Total);
-    private sealed record Location(string? Name);
-    private sealed record Posting(long Id, string? Title, Location? Location, string? Content,
+    internal sealed record Location(string? Name);
+    internal sealed record Posting(long Id, string? Title, Location? Location, string? Content,
         [property: JsonPropertyName("internal_job_id")] long? InternalId,
         [property: JsonPropertyName("absolute_url")] string? AbsoluteUrl,
         [property: JsonPropertyName("company_name")] string? CompanyName,
@@ -88,7 +88,7 @@ public sealed class GreenhouseCollector(HttpClient client, IDbContextFactory<Job
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    private static string? PlainText(string? content)
+    internal static string? PlainText(string? content)
     {
         if (content is null) return null;
         var text = Regex.Replace(WebUtility.HtmlDecode(content), @"</?[a-zA-Z][^>]*>", " ",

@@ -1,3 +1,4 @@
+import { ManualImport } from './ManualImport'
 import { Actions, useJobActions, type Act } from './JobActions'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ExternalLink, Search, X } from 'lucide-react'
@@ -228,6 +229,7 @@ export function Feed() {
       <summary className="cursor-pointer">Adzuna · Desativada</summary>
       <p>A coleta aguarda confirmação da cota gratuita, dos campos permitidos e das regras de atribuição.</p>
     </details>
+    <ManualImport refresh={() => refresh(n => n + 1)}/>
     <RemotiveImport refresh={() => refresh(n => n + 1)}/>
     {notices}
     <div className="tracks">

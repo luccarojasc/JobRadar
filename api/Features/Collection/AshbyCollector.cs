@@ -11,8 +11,8 @@ public sealed class AshbyCollector(HttpClient client, IDbContextFactory<JobRadar
 {
     public Provider Provider => Provider.Ashby;
 
-    private sealed record Snapshot(string? ApiVersion, Posting?[]? Jobs);
-    private sealed record Posting(Guid Id, bool? IsListed, string? Title, string? Location,
+    internal sealed record Snapshot(string? ApiVersion, Posting?[]? Jobs);
+    internal sealed record Posting(Guid Id, bool? IsListed, string? Title, string? Location,
         string? DescriptionPlain, DateTimeOffset? PublishedAt, string? EmploymentType,
         string? WorkplaceType, bool? IsRemote, string? JobUrl);
 

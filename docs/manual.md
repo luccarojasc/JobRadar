@@ -2,6 +2,15 @@
 
 **Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
+## Importar uma vaga
+
+Em **Vagas → Importar uma vaga**, use um link direto de anúncio público do Greenhouse, Lever ou Ashby. Para outras fontes, deixe o link vazio e cole a descrição. Clique em **Importar para análise**. A vaga recebe uma nota se houver perfil. Sem perfil, consulte **Revisar**.
+
+- Com a descrição preenchida, a importação é local. Um link compatível serve apenas de referência. Sem cargo, a primeira linha vira o título.
+- Com apenas o link, o aplicativo consulta a API pública da fonte. No Ashby, consulta o quadro da empresa e salva somente a vaga selecionada. Se o anúncio estiver indisponível, cole a descrição.
+- Cargo e empresa preenchidos manualmente têm prioridade. Sem o nome da empresa, a importação por link usa o identificador do quadro.
+- Links repetidos e textos idênticos com o mesmo cargo e empresa não criam cópias. A importação não envia candidatura nem acompanha a empresa.
+
 ## Remotive
 
 Em **Vagas**, abra **Remotive · Importação manual** e clique em **Importar da Remotive**. A consulta pública busca até 100 anúncios recentes, sem enviar seu perfil. Confira também **Revisar**. A ausência de uma vaga nessa lista parcial não encerra o anúncio.
