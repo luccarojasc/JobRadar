@@ -39,3 +39,11 @@ HTML links need a readable job title. Text alerts may place the title before the
 - CI uses synthetic Graph responses and tests local protection on Windows. A real registration and personal Outlook sign-in still require a separate authorized check before operational use.
 
 [Microsoft desktop authentication](https://learn.microsoft.com/en-us/entra/identity-platform/scenario-desktop-overview) · [Graph permissions](https://learn.microsoft.com/en-us/graph/permissions-reference) · [Message delta](https://learn.microsoft.com/en-us/graph/delta-query-messages)
+
+## Scheduled summaries and important alerts
+
+Set `Outlook__Reports=true` before starting JobRadar to enable daily summaries at 08:00 and weekly summaries on Sunday at 18:00 in São Paulo. Set `Outlook__ImportantAlerts=true` to enable notices for contact, interviews, tests and offers recorded in the last 24 hours. Both switches default to off. The Outlook panel shows their status.
+
+The linked account is the sole recipient. On startup, JobRadar catches up on the latest due period per cadence. Each period is reserved in the protected session before sending. This avoids duplicate mail after a timeout or restart. A period with an uncertain delivery result is treated as handled. On an explicit rate limit, JobRadar releases the reservation and respects the retry delay. Disconnecting clears the local scheduling marks along with the session.
+
+Summaries cover the interval ending at the scheduled due time. Messages carry the JobRadar subject prefix and report header so they are excluded from Inbox imports. Tests use simulated Microsoft Graph requests. Live delivery requires delegated Mail.Send consent on the linked Windows account.

@@ -234,3 +234,7 @@ O **Painel** conta as vagas visíveis novas desde meia-noite, as de nota geral a
 Na **Taxa de retorno**, escolha 7, 30 ou 90 dias incluindo hoje. O cálculo divide os envios com resposta efetiva pelo total de envios no período. A resposta conta no período do envio original, inclusive quando chega depois. Sem envios, o painel exibe um travessão. As datas do período usam o fuso de São Paulo.
 
 **Última coleta das fontes** mostra a atualização mais recente e mantém os horários e estados de cada grupo à vista.
+
+### Resumos e alertas por e-mail
+
+O painel **Outlook** mostra se os resumos e os alertas importantes estão ativos. Quando habilitados, os resumos chegam à conta dedicada às 08h todos os dias e às 18h aos domingos (horário de São Paulo). Os alertas destacam contatos, entrevistas, testes e propostas registrados. Consulte o [guia de configuração do Outlook](outlook.md#scheduled-summaries-and-important-alerts).

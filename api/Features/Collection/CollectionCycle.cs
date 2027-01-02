@@ -42,6 +42,8 @@ public sealed class CollectionCycle(BoardScheduler boards, CollectionPlan plan, 
                 await outlook.Run("recruitment", null, ct);
                 attempts++;
             }
+            if (key == null && outlook.ReportsEnabled && outlook.Ready && !load.High() && !(plan.Mail.Retry > Now))
+                await outlook.Run("reports", null, ct);
             return Results.Ok(new { code = attempts > 0 ? "attempted" : "waiting", attempts });
         }
         finally { gate.Release(); }

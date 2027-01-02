@@ -42,7 +42,7 @@ public sealed class WindowsVault(string directory)
     }
 }
 
-public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, RecruitmentUpdates recruitment, CollectionPlan plan, TimeProvider clock)
+public sealed class OutlookSession(string directory, string? clientId, InboxReader reader, AlertStore store, RecruitmentUpdates recruitment, ReportDelivery reports, CollectionPlan plan, TimeProvider clock)
 {
     private static readonly string[] Scopes = ["https://graph.microsoft.com/Mail.Read", "https://graph.microsoft.com/Mail.Send"];
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -51,8 +51,11 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
 
     public bool Ready => OperatingSystem.IsWindows() && Configured && new WindowsVault(directory).Exists;
 
+    public bool ReportsEnabled => reports.Enabled || reports.ImportantAlerts;
+
     public object Status() => new
     {
+        reports = reports.Enabled, importantAlerts = reports.ImportantAlerts,
         automatic = plan["Alerts"].Enabled,
         supported = OperatingSystem.IsWindows(), configured = Configured,
         linked = OperatingSystem.IsWindows() && new WindowsVault(directory).Exists
@@ -99,18 +102,47 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
                     cache ?? throw new InvalidDataException(), new()));
                 return Results.NoContent();
             }
-            if (action is not ("check" or "alerts" or "recruitment") || !vault.Exists) return Results.Conflict();
+            if (action is not ("check" or "alerts" or "recruitment" or "reports") || !vault.Exists) return Results.Conflict();
             var now = clock.GetUtcNow().UtcDateTime;
             if (plan.Mail.Retry > now) return Results.StatusCode(429);
             if (action == "alerts") plan.Record(plan.Mail with { Attempt = now, Retry = null });
             var state = vault.Read();
             if (state.ClientId != clientId) return Results.Conflict();
+            IReadOnlyList<OutboundReport> pending = [];
+            if (action == "reports")
+            {
+                if (!ReportsEnabled) return Results.NoContent();
+                pending = await reports.Pending(state.Cursors, ct);
+                if (pending.Count == 0) return Results.NoContent();
+            }
             cache = state.Cache;
             var account = await app.GetAccountAsync(state.Account);
             if (account == null || !string.Equals(account.Username, state.Owner, StringComparison.OrdinalIgnoreCase))
                 return Results.Unauthorized();
             var result = await app.AcquireTokenSilent(Scopes, account).ExecuteAsync(ct);
             if (result.Account.HomeAccountId.Identifier != state.Account) return Results.Unauthorized();
+            if (action == "reports")
+            {
+                foreach (var report in pending)
+                {
+                    // Reserve durably before sending. An uncertain transport result must not duplicate a report.
+                    var prior = state.Cursors.GetValueOrDefault(report.Key);
+                    state.Cursors[report.Key] = report.Marker;
+                    vault.Write(state with { Cache = cache ?? throw new InvalidDataException() });
+                    var (status, retry) = await reports.Send(result.AccessToken, state.Owner, report, ct);
+                    if (status == System.Net.HttpStatusCode.Accepted) continue;
+                    if (status == System.Net.HttpStatusCode.TooManyRequests)
+                    {
+                        if (prior == null) state.Cursors.Remove(report.Key);
+                        else state.Cursors[report.Key] = prior;
+                        vault.Write(state with { Cache = cache });
+                        var minimum = now.AddMinutes(30);
+                        plan.Record(plan.Mail with { Retry = retry > minimum ? retry : minimum });
+                    }
+                    return Results.StatusCode(status == System.Net.HttpStatusCode.TooManyRequests ? 429 : 502);
+                }
+                return Results.NoContent();
+            }
             // Replay older Inbox pages once for the expanded set of providers.
             var checkpoint = action switch { "alerts" => "inbox:alerts:v2", "recruitment" => "inbox:recruitment:v1", _ => Checkpoint };
             List<Opening>? alerts = action == "alerts" ? [] : null;
