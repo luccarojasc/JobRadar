@@ -238,3 +238,9 @@ Na **Taxa de retorno**, escolha 7, 30 ou 90 dias incluindo hoje. O cálculo divi
 ### Resumos e alertas por e-mail
 
 O painel **Outlook** mostra se os resumos e os alertas importantes estão ativos. Quando habilitados, os resumos chegam à conta dedicada às 08h todos os dias e às 18h aos domingos (horário de São Paulo). Os alertas destacam contatos, entrevistas, testes e propostas registrados. Consulte o [guia de configuração do Outlook](outlook.md#scheduled-summaries-and-important-alerts).
+
+### Exportar listas em CSV
+
+Em **Vagas**, clique em **Exportar CSV** para baixar todas as vagas da aba atual que correspondem aos filtros, mesmo quando a lista tem várias páginas. Em **Candidaturas**, o botão exporta os cartões do quadro, incluindo vagas salvas e etapas encerradas.
+
+Os arquivos usam UTF-8 com BOM e ponto e vírgula como separador. As datas no CSV estão em UTC. As etapas usam os códigos do JobRadar. Os campos de salário preservam moeda, período e unidade menor, como centavos para BRL. Notas, currículos, respostas e dados de acesso ficam fora da exportação.
