@@ -74,7 +74,13 @@ A seleção exige uma correspondência de área e idioma. Uma versão ausente ou
 
 Em **Vagas**, abra um anúncio e clique em **Personalizar currículo**. Confirme a área e o idioma. A sugestão de idioma usa palavras da descrição e pode ficar em branco. Se faltar a versão escolhida, cadastre-a em **Perfil e modelos**.
 
-Clique em **Gerar prévia** para comparar o modelo salvo com a proposta. Cada geração consulta a versão local mais recente. A prévia é temporária e não registra candidatura. Confira o resultado antes de prosseguir. A compilação e a verificação do limite de uma página ficam para a etapa de PDF.
+Clique em **Gerar prévia** para comparar o modelo salvo com a proposta. Cada geração consulta a versão local mais recente. A prévia é temporária e não registra candidatura. Confira o resultado antes de prosseguir. Use **Baixar PDF de uma página** após a revisão.
+
+#### Gerar o PDF
+
+A exportação usa `pdflatex` e `pdfinfo` (Poppler) instalados e disponíveis no PATH do aplicativo. Use um modelo LaTeX de confiança que possa ser compilado localmente com os pacotes já instalados. O compilador roda em uma pasta temporária com execução de comandos externos desabilitada. Use a janela de download para escolher onde salvar `curriculo.pdf`.
+
+Se o documento passar de uma página, ajuste apenas os trechos editáveis. Você também pode tentar **Ocultar competências simples sem correspondência** e gerar outra prévia. O aplicativo preserva o layout do LaTeX e libera o arquivo após confirmar a contagem. Se a base ou a proposta mudou, gere uma nova prévia antes de baixar.
 
 #### Marcar o que pode mudar
 

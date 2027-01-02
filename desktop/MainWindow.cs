@@ -41,7 +41,13 @@ internal sealed class MainWindow : Form
             core.Settings.AreDefaultContextMenusEnabled = false;
             core.Settings.AreDevToolsEnabled = false;
             core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
-            core.DownloadStarting += (_, e) => e.Cancel = true;
+            core.DownloadStarting += (_, e) =>
+            {
+                var expected = "blob:" + origin.GetLeftPart(UriPartial.Authority) + "/";
+                e.Cancel = !e.DownloadOperation.Uri.StartsWith(expected, StringComparison.Ordinal) ||
+                    e.DownloadOperation.MimeType != "application/pdf" ||
+                    Path.GetFileName(e.ResultFilePath) != "curriculo.pdf";
+            };
             core.FrameNavigationStarting += (_, e) => e.Cancel = true;
             core.NavigationStarting += (_, e) =>
             {

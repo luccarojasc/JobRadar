@@ -45,7 +45,7 @@ Use **Vagas → Remotive → Importar da Remotive** for a manual public API requ
 
 Adzuna is disabled. Only synthetic responses have been tested. Plan limits, permitted fields and attribution requirements still need verification.
 
-Use **Perfil e modelos → Currículos por área** to store local LaTeX sources in Portuguese and English. The [guide](docs/manual.md#currículos-por-área) covers replacement and deletion. Compilation is pending.
+Use **Perfil e modelos → Currículos por área** to store local LaTeX sources in Portuguese and English. The [guide](docs/manual.md#currículos-por-área) covers replacement and deletion. PDF export requires pdflatex and Poppler pdfinfo on PATH.
 
 Open a job and choose **Personalizar currículo** to compare the latest local base with a temporary preview. See the [marker guide](docs/manual.md#marcar-o-que-pode-mudar).
 

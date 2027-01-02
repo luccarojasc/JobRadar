@@ -9,6 +9,7 @@ public static class ResumeEndpoints
     public record Selection(string Area, string Language);
     public record Draft(string Area, string Language, string Latex, string? Revision);
     public record ReviewInput(int JobId, string Area, string Language, bool FocusSkills = false);
+    public record ExportInput(ReviewInput Review, string Revision, string PreviewHash);
     private record Content(string Latex);
 
     public static void MapResumes(this WebApplication app)
@@ -19,6 +20,7 @@ public static class ResumeEndpoints
                 .Select(r => new { r.Area, r.Language, Revision = r.TemplateKey }).ToArrayAsync(ct));
         group.MapPost("/select", Select);
         group.MapPost("/review", Review);
+        group.MapPost("/pdf", Export);
         group.MapPut("/", Save);
         group.MapDelete("/{revision:guid}", async (Guid revision, JobRadarDb db, CancellationToken ct) =>
         {
@@ -58,7 +60,13 @@ public static class ResumeEndpoints
         return Results.Ok(new Draft(row.Area, row.Language, content.Latex, row.TemplateKey));
     }
 
-    private static async Task<IResult> Review(ReviewInput input, JobRadarDb db, CancellationToken ct)
+    private static Task<IResult> Review(ReviewInput input, JobRadarDb db, CancellationToken ct) =>
+        Prepare(input, db, ct, null);
+
+    private static Task<IResult> Export(ExportInput input, JobRadarDb db, CancellationToken ct) =>
+        input.Review == null ? Task.FromResult(Results.BadRequest()) : Prepare(input.Review, db, ct, input);
+
+    private static async Task<IResult> Prepare(ReviewInput input, JobRadarDb db, CancellationToken ct, ExportInput? export)
     {
         if (string.IsNullOrWhiteSpace(input.Area) || input.Area.Length > 100 ||
             Language(input.Language) is not { } language) return Results.BadRequest();
@@ -71,7 +79,15 @@ public static class ResumeEndpoints
         var original = JsonSerializer.Deserialize<Content>(row.BaseContentJson)!.Latex;
         var preview = ResumeReview.Build(original, job.Title + " " + job.Description, input.FocusSkills);
         if (preview == null) return Results.UnprocessableEntity();
-        return Results.Ok(new { row.Area, row.Language, revision = row.TemplateKey, original,
+        var previewHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(preview.Latex)));
+        await tx.CommitAsync(ct);
+        if (export != null)
+        {
+            if (export.Revision != row.TemplateKey || export.PreviewHash != previewHash) return Results.Conflict();
+            return await ResumePdf.Export(preview.Latex, ct);
+        }
+        return Results.Ok(new { row.Area, row.Language, revision = row.TemplateKey, original, previewHash,
             preview.Latex, preview.Changes });
     }
 

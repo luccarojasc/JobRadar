@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 type Version = { area: string, language: 'pt' | 'en' }
 type Change = { section: string, order: number[], omitted: number[], keywords: string[] }
-type Preview = { original: string, latex: string, changes: Change[] }
+type Preview = { revision: string, previewHash: string, original: string, latex: string, changes: Change[] }
 
 const labels: Record<string, string> = {
   summary: 'Resumo', experience: 'Experiências', skills: 'Competências', keywords: 'Palavras-chave'
@@ -62,6 +62,35 @@ export function ResumeReview({ jobId, area, description }: {
     } catch { setMessage('Falha ao preparar a prévia. Tente novamente.') }
     finally { setBusy(false) }
   }
+  async function exportPdf() {
+    if (!preview) return
+    setBusy(true)
+    setMessage('Gerando PDF…')
+    try {
+      const response = await fetch('/api/resumes/pdf', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ review: { jobId, area: selected, language, focusSkills: focus },
+          revision: preview.revision, previewHash: preview.previewHash })
+      })
+      if (response.status === 409) { setMessage('A base ou a vaga mudou. Gere uma nova prévia.'); return }
+      if (!response.ok) {
+        const { code, pages } = await response.json()
+        setMessage(code === 'pages' ? 'O PDF tem ' + pages + ' páginas. Ajuste apenas os trechos editáveis e gere outra prévia.'
+          : code === 'tools' ? 'Instale pdflatex e pdfinfo e confirme que estão no PATH.'
+          : code === 'busy' ? 'Já há um PDF sendo gerado.'
+          : 'Não foi possível gerar e validar o PDF. Confira o modelo e as dependências LaTeX.')
+        return
+      }
+      const url = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'curriculo.pdf'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000)
+      setMessage('PDF de uma página gerado.')
+    } catch { setMessage('Falha ao gerar o PDF.') }
+    finally { setBusy(false) }
+  }
   return <section className="profile mt-4">
     {!versions ? <button disabled={busy} onClick={load}>Personalizar currículo</button> :
       <fieldset disabled={busy} className="min-w-0">
@@ -96,6 +125,7 @@ export function ResumeReview({ jobId, area, description }: {
         <label>Modelo original<textarea readOnly rows={9} value={preview.original}/></label>
         <label>Prévia LaTeX<textarea readOnly rows={9} value={preview.latex}/></label>
       </div>
+      <button disabled={busy} onClick={exportPdf}>Baixar PDF de uma página</button>
       <p>Prévia temporária. O modelo salvo permanece intacto.</p>
     </div>}
   </section>
