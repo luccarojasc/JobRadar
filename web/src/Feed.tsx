@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { CoverLetter } from './CoverLetter'
 import { ResumeReview } from './ResumeReview'
 import { ManualImport } from './ManualImport'
@@ -155,7 +156,7 @@ function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act })
   </dialog>
 }
 
-export function Feed() {
+export function Feed({ queue, toggle }: { queue: number[], toggle: (id: number) => void }) {
   const [query, setQuery] = useState({ ...empty, track: 'Principal', page: 1 })
   const [page, setPage] = useState<Page>()
   const [selected, setSelected] = useState<Job>()
@@ -229,6 +230,7 @@ export function Feed() {
       <div><h1>Vagas</h1><p>Abra uma vaga para consultar os requisitos e a composição da nota.</p></div>
       <button onClick={() => refresh(n => n + 1)} disabled={busy}>Atualizar lista</button>
     </div>
+    {queue.length > 0 && <Link className="primary mt-3 w-fit" to="/preparacao">Revisar seleção ({queue.length})</Link>}
     <details className="mt-3 text-sm">
       <summary className="cursor-pointer">Adzuna · Desativada</summary>
       <p>A coleta aguarda confirmação da cota gratuita, dos campos permitidos e das regras de atribuição.</p>
@@ -275,7 +277,11 @@ export function Feed() {
                 next?.querySelector('button')?.focus()
               }}>
                 {!job.viewed && <span aria-label="Não visualizada" role="img" className="unread"/>}{job.title}
-              </button><RemotiveLink source={job.remotive}/><Attribution link={job.adzuna}/>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/></td>
+              </button><RemotiveLink source={job.remotive}/><Attribution link={job.adzuna}/>{job.previous && <small>Há outro envio à empresa</small>}<Actions job={job} act={act}/>
+                <label className="flex items-center gap-2 mt-2" onClick={event => event.stopPropagation()}>
+                  <input type="checkbox" checked={queue.includes(job.id)} aria-label={'Preparar ' + job.title}
+                    onChange={() => toggle(job.id)}/> Preparar
+                </label></td>
               <td data-label="Empresa">{job.company}</td><td data-label="Área">{job.area || '—'}</td>
               <td data-label="Salário">{salary(job)}</td><td data-label="Modalidade">{job.mode || '—'}</td>
               <td data-label="Localização">{job.location || '—'}</td>
