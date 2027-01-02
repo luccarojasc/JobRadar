@@ -1,3 +1,4 @@
+import { ResumeReview } from './ResumeReview'
 import { ManualImport } from './ManualImport'
 import { Actions, useJobActions, type Act } from './JobActions'
 import { useEffect, useRef, useState } from 'react'
@@ -127,6 +128,7 @@ function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act })
     <RemotiveLink source={job.remotive} details/>
     <Attribution link={job.adzuna}/>
     {info && <Actions job={job} act={act}/>}
+    {info && <ResumeReview key={job.id} jobId={job.id} area={job.area} description={info.description}/>}
     {job.previous && <p className="history">Envio anterior em {new Date(job.previous.submittedAt).toLocaleDateString('pt-BR')} para {job.previous.title}
       {job.previous.closedAt && ' · Vaga encerrada'}</p>}
     {failed ? <p role="alert">Não foi possível abrir esta vaga. Atualize a lista.</p> : !info ? <p>Carregando…</p> :

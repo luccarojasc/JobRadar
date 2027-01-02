@@ -96,6 +96,10 @@ export function ResumeBases({ areas }: { areas: string[] }) {
         e.target.value = ''
         if (file) void loadFile(file)
       }}/></label>
+      <details><summary>Como marcar trechos para personalização</summary>
+        <p>Use uma linha com % JR:summary (resumo), % JR:skills (competências), % JR:experience (experiências) ou % JR:keywords (palavras-chave). Separe itens completos com % JR:next e encerre com % JR:end, sempre em linhas próprias.</p>
+        <p>Mantenha cada cargo com suas datas e descrição. Deixe títulos, projetos, TCC e certificações fora dos blocos.</p>
+      </details>
       <label>Fonte LaTeX<textarea className="font-mono" rows={12} spellCheck={false} autoComplete="off"
         maxLength={250000} placeholder="Cole o código do seu currículo-base aqui."
         value={draft.latex} onChange={e => { setDraft({ ...draft, latex: e.target.value }); setMessage('') }}/></label>

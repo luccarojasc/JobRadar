@@ -45,7 +45,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 
 ## v0.5.0 · Résumé preparation
 
-- [ ] JR-026 Manage area and language templates
+- [x] JR-026 Manage area and language templates
 - [ ] JR-027 Apply only permitted edits and keep original facts
 - [ ] JR-028 Render and validate one-page LaTeX PDFs
 - [ ] JR-029 Draft cover letters only when required
