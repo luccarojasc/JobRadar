@@ -52,7 +52,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 
 ## v0.6.0 · Application preparation
 
-- [ ] JR-030 Prepare multiple roles and review one at a time
+- [x] JR-030 Prepare multiple roles and review one at a time
 - [ ] JR-031 Manage reusable answers and copy individual responses
 - [ ] JR-032 Open the original form, show prior activity and confirm submission once
 

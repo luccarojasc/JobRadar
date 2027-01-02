@@ -1,3 +1,4 @@
+import { Answers } from './Answers'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { CoverLetter } from './CoverLetter'
@@ -40,6 +41,7 @@ function ReviewJob({ id, finish, skip }: { id: number, finish: () => void, skip:
       </details>
       <ResumeReview jobId={id} area={job.area} description={job.description}/>
       <CoverLetter title={job.title} company={job.company} description={job.description}/>
+      <Answers/>
     </>}
     <div className="flex flex-wrap gap-3 mt-4">
       {job && <button type="button" className="primary" onClick={finish}>Concluir revisão e avançar</button>}

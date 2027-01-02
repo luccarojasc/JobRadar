@@ -1,3 +1,4 @@
+import { Answers } from './Answers'
 import { ResumeBases } from './ResumeBases'
 import { Outlook } from './Outlook'
 import { useEffect, useState } from 'react'
@@ -172,6 +173,7 @@ export function Profile() {
       </fieldset>
     </form>
     <ResumeBases areas={Object.keys(data.weights)}/>
+    <Answers manage/>
     <Outlook />
   </>
 }
