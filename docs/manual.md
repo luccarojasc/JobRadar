@@ -226,3 +226,11 @@ Em **Perfil e modelos → Outlook**, use **Verificar respostas de recrutamento**
 A atualização exige um assunto reconhecido, um remetente compatível e o link exato registrado de uma única candidatura acompanhada. A primeira versão reconhece assuntos explícitos em português e inglês para comprovante de recebimento, convite de entrevista ou teste e rejeição. A lista de remetentes cobre domínios selecionados do Greenhouse, Lever e Ashby e o domínio da empresa, quando já registrado. Convites exigem texto que confirme a intenção de convidar.
 
 Um comprovante compatível registra a data do envio. Um convite ligado a uma candidatura enviada registra a etapa e a primeira resposta substantiva. Uma rejeição genérica registra o resultado. Para contar como resposta substantiva, o texto deve mencionar a análise da candidatura. Mensagens ambíguas, repetidas ou anteriores à última etapa ficam no Outlook. **Sem retorno** continua sendo uma etapa manual. O conteúdo dos e-mails não fica no banco do JobRadar.
+
+### Indicadores do Painel
+
+O **Painel** conta as vagas visíveis novas desde meia-noite, as de nota geral a partir de 85 e as ainda não visualizadas. **Aguardando envio** conta vagas abertas na etapa **Pronta**. **Enviadas na semana** conta os envios desde segunda-feira e **Processos ativos** acompanha candidaturas enviadas que ainda estão entre o envio e a decisão.
+
+Na **Taxa de retorno**, escolha 7, 30 ou 90 dias incluindo hoje. O cálculo divide os envios com resposta efetiva pelo total de envios no período. A resposta conta no período do envio original, inclusive quando chega depois. Sem envios, o painel exibe um travessão. As datas do período usam o fuso de São Paulo.
+
+**Última coleta das fontes** mostra a atualização mais recente e mantém os horários e estados de cada grupo à vista.

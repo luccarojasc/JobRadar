@@ -1,3 +1,4 @@
+import { DashboardMetrics } from './DashboardMetrics'
 import { ApplicationBoard } from './ApplicationBoard'
 import { Preparation } from './Preparation'
 import { Collection } from './Collection'
@@ -18,13 +19,6 @@ const sections = [
   ['atalhos', 'Atalhos', Keyboard, 'Em Vagas, Ctrl + K foca a busca. Use as setas para percorrer a lista, Enter para abrir os detalhes, S para salvar, D para descartar e Esc para fechar.'],
 ] as const
 
-const metrics = [
-  ['Novas vagas hoje', 'Desde 0h'], ['Vagas prioritárias', 'Com nota geral a partir de 85'],
-  ['Ainda não visualizadas', 'Em todas as listas de vagas'], ['Aguardando envio', 'Materiais já revisados'],
-  ['Enviadas na semana', 'De segunda-feira a hoje'], ['Processos ativos', 'Do envio até a decisão'],
-  ['Taxa de retorno', 'Últimos 30 dias'],
-]
-
 function Dashboard() {
   const date = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' })
   return <>
@@ -32,11 +26,7 @@ function Dashboard() {
       <div><h1>Painel</h1><p>Hoje, {date.format(new Date())}</p></div>
       <Link className="primary" to="/vagas">Explorar vagas <ChevronRight size={17} /></Link>
     </div>
-    <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4 my-6">
-      {metrics.map(([label, caption]) => <div className="card" key={label}>
-        <dt>{label}</dt><dd aria-label="Indisponível">—</dd><dd>{caption}</dd>
-      </div>)}
-    </dl>
+    <DashboardMetrics />
     <Collection />
     <section className="card">
       <h2>Prioridades de hoje</h2>
