@@ -4,6 +4,7 @@
 
 ### Added
 
+- Open the original application form and record an explicitly confirmed submission once per vacancy.
 - Manage local answer templates and copy or adapt individual answers during preparation.
 - Select multiple vacancies across feed pages and review each in order on the preparation screen.
 - Draft a local cover letter in Portuguese or English after the applicant confirms it is required.

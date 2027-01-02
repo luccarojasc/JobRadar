@@ -12,6 +12,29 @@ public static class JobActions
 
     public static void MapJobActions(this WebApplication app)
     {
+        app.MapPut("/api/jobs/{id:int}/submission", async Task<IResult> (
+            int id, JobRadarDb db, TimeProvider clock, CancellationToken ct) =>
+        {
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+            var application = await db.Applications.SingleOrDefaultAsync(a => a.JobId == id, ct);
+            if (application?.SubmittedAt is DateTime recorded)
+                return Results.Ok(new { submittedAt = recorded });
+            if (!await db.Jobs.AnyAsync(j => j.Id == id && j.ClosedAt == null && j.DiscardedAt == null, ct))
+                return Results.NotFound();
+
+            var submittedAt = clock.GetUtcNow().UtcDateTime;
+            if (application == null)
+            {
+                application = new Application { JobId = id };
+                db.Applications.Add(application);
+            }
+            application.SubmittedAt = submittedAt;
+            db.StageChanges.Add(new StageChange { JobId = id, Stage = Stage.Submitted, AtUtc = submittedAt });
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return Results.Ok(new { submittedAt });
+        });
+
         app.MapPut("/api/jobs/{id:int}/save", async Task<IResult> (int id, JobRadarDb db, TimeProvider clock) =>
         {
             await using var tx = await db.Database.BeginTransactionAsync();

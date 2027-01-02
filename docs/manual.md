@@ -183,7 +183,7 @@ Marque **Preparar** em uma ou mais vagas e abra **Preparação**. A seleção ac
 
 ## Enviar e acompanhar
 
-Abra o formulário externo. Depois de enviar no site, confirme o envio no JobRadar. Preparar um currículo por si só não registra candidatura enviada. O histórico mantém o processo e suas etapas, sem anexar cópias de currículos ou respostas finais.
+Em Vagas ou Preparação, clique em **Abrir formulário original**. Após enviar no site, escolha **Já enviei a candidatura** e **Confirmar envio realizado**. O JobRadar exibe a data do registro e, quando houver, a candidatura anterior mais recente à mesma empresa. Preparar um currículo por si só não registra candidatura enviada. O histórico mantém o processo e suas etapas, sem anexar cópias de currículos ou respostas finais.
 
 Em **Candidaturas**, arraste o cartão para a coluna desejada e solte sobre a etapa correspondente. Abra o cartão para consultar ou editar uma anotação. A etapa **Sem retorno** é manual.
 

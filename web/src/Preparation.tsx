@@ -1,3 +1,4 @@
+import { Submission, type SubmissionInfo } from './Submission'
 import { Answers } from './Answers'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -5,7 +6,7 @@ import { CoverLetter } from './CoverLetter'
 import { ResumeReview } from './ResumeReview'
 import { external } from './Feed'
 
-type Job = { title: string, company: string, area: string | null, description: string | null, applyUrl: string | null }
+type Job = SubmissionInfo & { title: string, company: string, area: string | null, description: string | null, applyUrl: string | null }
 
 function ReviewJob({ id, finish, skip }: { id: number, finish: () => void, skip: () => void }) {
   const [job, setJob] = useState<Job>()
@@ -35,7 +36,8 @@ function ReviewJob({ id, finish, skip }: { id: number, finish: () => void, skip:
     {job && <>
       <h2>{job.title}</h2>
       <p>{job.company}{job.area && ' · ' + job.area}</p>
-      {url && <a href={url} target="_blank" rel="noopener noreferrer" className="underline">Abrir anúncio</a>}
+      {url && <a href={url} target="_blank" rel="noopener noreferrer" className="underline">Abrir formulário original</a>}
+      <Submission jobId={id} info={job}/>
       <details className="my-3"><summary>Descrição da vaga</summary>
         <p className="whitespace-pre-wrap wrap-anywhere">{job.description || 'Descrição indisponível.'}</p>
       </details>

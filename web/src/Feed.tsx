@@ -1,3 +1,4 @@
+import { Submission, type SubmissionInfo } from './Submission'
 import { Link } from 'react-router'
 import { CoverLetter } from './CoverLetter'
 import { ResumeReview } from './ResumeReview'
@@ -21,7 +22,7 @@ type Job = Pay & {
 }
 type Page = { items: Job[], page: number, size: number, total: number, counts: Record<string, number> }
 type Points = number | null
-type Details = {
+type Details = SubmissionInfo & {
   description: string | null, applyUrl: string | null, contract: string | null, workLanguage: string | null,
   score: null | {
     overall: Points, technical: Points, band: string, area: number, experience: Points, pay: Points,
@@ -132,13 +133,12 @@ function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act })
     {info && <Actions job={job} act={act}/>}
     {info && <ResumeReview key={job.id} jobId={job.id} area={job.area} description={info.description}/>}
     {info && <CoverLetter key={job.id} title={job.title} company={job.company} description={info.description}/>}
-    {job.previous && <p className="history">Envio anterior em {new Date(job.previous.submittedAt).toLocaleDateString('pt-BR')} para {job.previous.title}
-      {job.previous.closedAt && ' · Vaga encerrada'}</p>}
     {failed ? <p role="alert">Não foi possível abrir esta vaga. Atualize a lista.</p> : !info ? <p>Carregando…</p> :
       <div className="grid md:grid-cols-2 gap-6 mt-5">
         <div><h3>Descrição e requisitos</h3>
           <p className="whitespace-pre-wrap mt-3">{info.description || 'Descrição indisponível.'}</p>
-          {url && <a className="primary mt-4 w-fit" href={url} target="_blank" rel="noopener noreferrer">Abrir anúncio <ExternalLink size={16}/></a>}
+          {url && <a className="primary mt-4 w-fit" href={url} target="_blank" rel="noopener noreferrer">Abrir formulário original <ExternalLink size={16}/></a>}
+          <Submission jobId={job.id} info={info}/>
         </div>
         {score ? <div>
           <h3>Geral {number(score.overall, '/100')} · Técnica {number(score.technical, '%')}</h3>

@@ -125,9 +125,16 @@ public static class FeedEndpoints
             JsonSerializer.Deserialize<Result>(job.BreakdownJson, JsonSerializerOptions.Web);
         if (score?.Eligible == false) return Results.NotFound();
         var company = await db.Companies.Where(c => c.Id == job.CompanyId).Select(c => c.Name).SingleAsync();
+        var submittedAt = await db.Applications.Where(a => a.JobId == id)
+            .Select(a => a.SubmittedAt).SingleOrDefaultAsync();
+        var previous = await (from application in db.Applications
+                              join prior in db.Jobs on application.JobId equals prior.Id
+                              where prior.CompanyId == job.CompanyId && prior.Id != id && application.SubmittedAt != null
+                              orderby application.SubmittedAt descending, prior.Id descending
+                              select new { prior.Title, application.SubmittedAt, prior.ClosedAt }).FirstOrDefaultAsync();
         job.ViewedAt ??= clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        return Results.Ok(new { job.Title, Company = company, Area = score?.MatchedArea ?? job.Area, job.Description, job.ApplyUrl, job.Contract, job.WorkLanguage, job.ViewedAt, score });
+        return Results.Ok(new { job.Title, Company = company, Area = score?.MatchedArea ?? job.Area, job.Description, job.ApplyUrl, job.Contract, job.WorkLanguage, job.ViewedAt, submittedAt, previous, score });
     }
 }
