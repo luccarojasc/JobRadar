@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-type Status = { supported: boolean, configured: boolean, linked: boolean, automatic?: boolean }
+type Status = { supported: boolean, configured: boolean, linked: boolean, automatic?: boolean, reports?: boolean, importantAlerts?: boolean }
 type Action = 'recruitment' | 'alerts' | 'connect' | 'disconnect' | 'check'
 
 export function explanation(status: Status) {
@@ -83,6 +83,8 @@ export function Outlook() {
       A importação lê o conteúdo de alertas reconhecidos do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound.
       Apenas os dados das vagas ficam no banco local. {status.automatic ? 'Intervalo automático definido em Configurações.' : 'Importação manual.'}
     </p>}
+    {status?.linked && <p>Resumos por e-mail {status.reports ? 'ativados' : 'desativados'} ·
+      Alertas importantes {status.importantAlerts ? 'ativados' : 'desativados'}.</p>}
     {status?.linked && <div className="flex flex-wrap gap-3 mt-3">
       <button disabled={busy || !status.configured} className="primary" onClick={() => run('check')}>Verificar Caixa de Entrada</button>
       <button disabled={busy || !status.configured} onClick={() => run('alerts')}>Importar alertas</button>

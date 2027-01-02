@@ -73,11 +73,16 @@ public partial class Program
         builder.Services.AddSingleton(new CollectionPlan(dataDirectory ?? DataDirectory(), builder.Configuration));
         builder.Services.AddSingleton<LoadMonitor>();
         builder.Services.AddSingleton<CollectionCycle>();
+        builder.Services.AddHttpClient<ReportDelivery>(http => http.Timeout = TimeSpan.FromSeconds(30))
+            .RemoveAllLoggers().ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false, UseCookies = false
+            });
         builder.Services.AddSingleton<AlertStore>();
         builder.Services.AddSingleton<RecruitmentUpdates>();
         builder.Services.AddSingleton(sp => new OutlookSession(dataDirectory ?? DataDirectory(),
             builder.Configuration["Outlook:ClientId"], sp.GetRequiredService<InboxReader>(), sp.GetRequiredService<AlertStore>(),
-            sp.GetRequiredService<RecruitmentUpdates>(), sp.GetRequiredService<CollectionPlan>(), sp.GetRequiredService<TimeProvider>()));
+            sp.GetRequiredService<RecruitmentUpdates>(), sp.GetRequiredService<ReportDelivery>(), sp.GetRequiredService<CollectionPlan>(), sp.GetRequiredService<TimeProvider>()));
         builder.Services.AddSingleton<DiscardQueue>();
         builder.Services.AddHostedService(sp => sp.GetRequiredService<DiscardQueue>());
         builder.Services.AddSingleton(TimeProvider.System);
@@ -141,7 +146,7 @@ public partial class Program
         app.MapPost("/api/collection/{key}", (string key, CollectionCycle cycle, CancellationToken ct) => cycle.Run(key, ct));
         app.MapGet("/api/outlook", (OutlookSession session) => session.Status());
         app.MapPost("/api/outlook/{action}", (string action, MailCommand command, OutlookSession session, CancellationToken ct) =>
-            session.Run(action, command.Address?.Trim(), ct));
+            action == "reports" ? Task.FromResult(Results.NotFound()) : session.Run(action, command.Address?.Trim(), ct));
         app.MapTheme();
         app.MapScores();
         app.MapFeed();
