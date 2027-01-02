@@ -45,7 +45,7 @@ Use **Vagas → Remotive → Importar da Remotive** para consultar a API públic
 
 A Adzuna está desativada. Os testes usam respostas simuladas. Ainda é preciso confirmar limites do plano, campos permitidos e regras de atribuição.
 
-Em **Perfil e modelos → Currículos por área**, salve os modelos LaTeX em português e inglês. Consulte o [manual](docs/manual.md#currículos-por-área) para editar ou excluir uma versão. A compilação está prevista para uma etapa posterior.
+Em **Perfil e modelos → Currículos por área**, salve os modelos LaTeX em português e inglês. Consulte o [manual](docs/manual.md#currículos-por-área) para editar ou excluir uma versão. A exportação em PDF exige pdflatex e pdfinfo (Poppler) no PATH.
 
 Abra uma vaga e clique em **Personalizar currículo** para comparar a base local com a prévia temporária. Consulte o [guia de marcações](docs/manual.md#marcar-o-que-pode-mudar).
 
