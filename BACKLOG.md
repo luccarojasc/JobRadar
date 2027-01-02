@@ -41,7 +41,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 - [x] JR-022 Import Greenhouse, Lever and Ashby job URLs and pasted descriptions
 - [x] JR-023 Discover eligible employers and supported career pages
 - [x] JR-024 Add frequency controls, catch-up, manual refresh and load reduction
-- [ ] JR-025 Check all eleven channels individually and record any gaps
+- [x] JR-025 Check all eleven channels individually and record any gaps
 
 ## v0.5.0 · Résumé preparation
 

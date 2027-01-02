@@ -1,3 +1,4 @@
+import { ResumeBases } from './ResumeBases'
 import { Outlook } from './Outlook'
 import { useEffect, useState } from 'react'
 
@@ -75,7 +76,7 @@ export function Profile() {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...draft, weights }),
       })
-      if (response.ok) setMessage('Perfil salvo neste dispositivo.')
+      if (response.ok) { setData({ ...draft, weights }); setMessage('Perfil salvo neste dispositivo.') }
       else {
         const error = await response.json().catch(() => null)
         setMessage(typeof error === 'string' ? error : 'Confira os campos e tente novamente.')
@@ -170,6 +171,7 @@ export function Profile() {
         </section>
       </fieldset>
     </form>
+    <ResumeBases areas={Object.keys(data.weights)}/>
     <Outlook />
   </>
 }

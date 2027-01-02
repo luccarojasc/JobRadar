@@ -39,3 +39,8 @@ coverage/
 TestResults/
 *.WebView2/
 *Prompt-Desenvolvimento.md
+
+# Private résumé sources
+*.tex
+*.sty
+*.cls

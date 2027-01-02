@@ -45,6 +45,8 @@ Use **Vagas → Remotive → Importar da Remotive** for a manual public API requ
 
 Adzuna is disabled. Only synthetic responses have been tested. Plan limits, permitted fields and attribution requirements still need verification.
 
+Use **Perfil e modelos → Currículos por área** to store local LaTeX sources in Portuguese and English. The [guide](docs/manual.md#currículos-por-área) covers replacement and deletion. Compilation is pending.
+
 ## Local database
 
 Run `dotnet run --project api` to apply EF Core migrations before the API starts. Windows stores the SQLite file at `%LOCALAPPDATA%\JobRadar\JobRadar.db`. The database starts empty. Tests use disposable directories.

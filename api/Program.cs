@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Resumes;
 using JobRadar.Api.Features.Aggregators;
 using JobRadar.Api.Features.Alerts;
 using JobRadar.Api.Features.Outlook;
@@ -147,6 +148,7 @@ public partial class Program
             new { code = await source.Run(ct) });
         app.MapJobActions();
         app.MapProfile();
+        app.MapResumes();
         return app;
     }
 }
