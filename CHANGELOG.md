@@ -4,6 +4,7 @@
 
 ### Added
 
+- Select multiple vacancies across feed pages and review each in order on the preparation screen.
 - Draft a local cover letter in Portuguese or English after the applicant confirms it is required.
 - Export reviewed LaTeX résumés as PDFs after validating the single-page limit.
 - Preview job-specific résumé ordering and optional skill selection from marked LaTeX blocks without changing the saved base.

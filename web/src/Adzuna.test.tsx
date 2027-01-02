@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { Attribution, Feed } from './Feed'
 
 test('shows disabled status and credits only a safe provider link', () => {
-  expect(renderToStaticMarkup(<Feed/>)).toContain('Adzuna · Desativada')
+  expect(renderToStaticMarkup(<Feed queue={[]} toggle={() => {}}/>)).toContain('Adzuna · Desativada')
   const link = 'https://www.adzuna.com.br/details/123'
   const markup = renderToStaticMarkup(<Attribution link={link}/>)
   expect(markup).toContain(link)

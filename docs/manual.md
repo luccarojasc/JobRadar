@@ -179,7 +179,7 @@ O JobRadar agrupa anúncios quando identifica a mesma requisição ou o mesmo li
 
 ## Preparar materiais
 
-Selecione uma ou mais vagas e abra **Preparação**. Confira idioma, modelo, resumo e competências. Revise a versão de uma página. A carta de apresentação só será preparada quando o anúncio exigir. Confira os dados antes de copiar qualquer resposta.
+Marque **Preparar** em uma ou mais vagas e abra **Preparação**. A seleção acompanha as mudanças de página e filtro durante a sessão. Depois de revisar os materiais, clique em **Concluir revisão e avançar**. Use **Retirar da seleção** para pular uma vaga. A fila é temporária e pode ser retomada enquanto o aplicativo estiver aberto. Confira idioma, modelo, resumo e competências. Revise a versão de uma página. A carta de apresentação só será preparada quando o anúncio exigir. Confira os dados antes de copiar qualquer resposta.
 
 ## Enviar e acompanhar
 

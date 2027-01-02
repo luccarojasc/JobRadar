@@ -124,9 +124,10 @@ public static class FeedEndpoints
         var score = job.BreakdownJson == null ? null :
             JsonSerializer.Deserialize<Result>(job.BreakdownJson, JsonSerializerOptions.Web);
         if (score?.Eligible == false) return Results.NotFound();
+        var company = await db.Companies.Where(c => c.Id == job.CompanyId).Select(c => c.Name).SingleAsync();
         job.ViewedAt ??= clock.GetUtcNow().UtcDateTime;
         await db.SaveChangesAsync();
         await tx.CommitAsync();
-        return Results.Ok(new { job.Description, job.ApplyUrl, job.Contract, job.WorkLanguage, job.ViewedAt, score });
+        return Results.Ok(new { job.Title, Company = company, Area = score?.MatchedArea ?? job.Area, job.Description, job.ApplyUrl, job.Contract, job.WorkLanguage, job.ViewedAt, score });
     }
 }

@@ -48,7 +48,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 - [x] JR-026 Manage area and language templates
 - [x] JR-027 Apply only permitted edits and keep original facts
 - [x] JR-028 Render and validate one-page LaTeX PDFs
-- [ ] JR-029 Draft cover letters only when required
+- [x] JR-029 Draft cover letters only when required
 
 ## v0.6.0 · Application preparation
 
