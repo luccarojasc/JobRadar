@@ -1,4 +1,4 @@
-import { CsvDownload } from './CsvDownload'
+import { LocalDownload } from './LocalDownload'
 import { Notes } from './Notes'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -122,7 +122,7 @@ export function ApplicationBoard() {
 
   return <>
     <h1>Candidaturas</h1>
-    <CsvDownload endpoint="/api/applications/csv" filename="candidaturas.csv" disabled={busy || !!active || !!pending}/>
+    <LocalDownload endpoint="/api/applications/csv" filename="candidaturas.csv" disabled={busy || !!active || !!pending}/>
     <p className="my-3">Arraste o cartão até a etapa desejada. Pelo teclado, use Espaço para pegar, as setas para escolher e Espaço para soltar.</p>
     <p role="status">{message}</p>
     {pending && <section className="card my-3" aria-label="Confirmar envio">

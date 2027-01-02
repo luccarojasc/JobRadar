@@ -44,3 +44,6 @@ TestResults/
 *.tex
 *.sty
 *.cls
+
+# Local personal data exports
+jobradar-dados*.json

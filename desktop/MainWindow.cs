@@ -47,7 +47,8 @@ internal sealed class MainWindow : Form
                 var filename = Path.GetFileName(e.ResultFilePath);
                 var mime = e.DownloadOperation.MimeType.Split(';', 2)[0].Trim();
                 var allowed = (mime == "application/pdf" && filename == "curriculo.pdf") ||
-                    (mime == "text/csv" && filename is "vagas.csv" or "candidaturas.csv");
+                    (mime == "text/csv" && filename is "vagas.csv" or "candidaturas.csv") ||
+                    (mime == "application/json" && filename == "jobradar-dados.json");
                 e.Cancel = !e.DownloadOperation.Uri.StartsWith(expected, StringComparison.Ordinal) || !allowed;
             };
             core.FrameNavigationStarting += (_, e) => e.Cancel = true;

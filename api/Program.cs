@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Transfer;
 using JobRadar.Api.Features.Dashboard;
 using JobRadar.Api.Features.Applications;
 using JobRadar.Api.Features.Resumes;
@@ -158,6 +159,7 @@ public partial class Program
         app.MapApplicationBoard();
         app.MapDashboard();
         app.MapNotes();
+        app.MapLocalData();
         app.MapProfile();
         app.MapAnswers();
         app.MapResumes();
