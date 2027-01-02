@@ -46,20 +46,16 @@ public static class BoardEndpoints
 
         var now = clock.GetUtcNow().UtcDateTime;
         var impliesSubmission = target is >= Stage.Submitted and <= Stage.Rejected or Stage.NoReply;
-        if (impliesSubmission && application.SubmittedAt == null)
+        var registerSubmission = impliesSubmission && application.SubmittedAt == null;
+        if (registerSubmission)
         {
             if (!request.ConfirmSubmission)
                 return Results.Json(new { code = "confirmSubmission" }, statusCode: 422);
             application.SubmittedAt = now;
             db.StageChanges.Add(new StageChange { JobId = id, Stage = Stage.Submitted, AtUtc = now });
-            if (target == Stage.Submitted)
-            {
-                await db.SaveChangesAsync(ct);
-                await tx.CommitAsync(ct);
-                return Results.NoContent();
-            }
         }
-        db.StageChanges.Add(new StageChange { JobId = id, Stage = target, AtUtc = now });
+        if (!registerSubmission || target != Stage.Submitted)
+            db.StageChanges.Add(new StageChange { JobId = id, Stage = target, AtUtc = now });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return Results.NoContent();

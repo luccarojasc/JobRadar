@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   closestCenter, pointerWithin, DndContext, DragOverlay, KeyboardSensor, PointerSensor, useDraggable,
   useDroppable, useSensor, useSensors, type DragEndEvent, type KeyboardCoordinateGetter
@@ -18,21 +18,6 @@ const labels = Object.fromEntries(columns.flatMap(column => column.stages))
 type Card = { id: number, title: string, company: string, stage: string, eventId: number | null, closedAt: string | null }
 type Move = { card: Card, stage: string }
 
-const keyboardCoordinates: KeyboardCoordinateGetter = (event, { context, currentCoordinates }) => {
-  const directions: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
-  const direction = directions[event.code]
-  const collision = context.collisionRect
-  if (!direction || !collision) return
-  const targets = columns.flatMap(column => column.stages.map(([stage]) => stage))
-  const from = targets.indexOf(String(context.over?.id ?? context.active?.data.current?.stage))
-  const target = targets[(from + direction + targets.length) % targets.length]
-  const rect = context.droppableRects.get(target)
-  if (!rect) return
-  return {
-    x: currentCoordinates.x + rect.left + rect.width / 2 - collision.left - collision.width / 2,
-    y: currentCoordinates.y + rect.top + rect.height / 2 - collision.top - collision.height / 2,
-  }
-}
 
 function Tile({ card }: { card: Card }) {
   return <><strong className="block wrap-anywhere">{card.title}</strong>
@@ -66,6 +51,23 @@ export function ApplicationBoard() {
   const [pending, setPending] = useState<Move>()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('Carregando candidaturas…')
+  const keyboardTarget = useRef<string | undefined>(undefined)
+  const keyboardCoordinates: KeyboardCoordinateGetter = (event, { context, currentCoordinates }) => {
+    const directions: Record<string, number> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
+    const direction = directions[event.code]
+    const collision = context.collisionRect
+    if (!direction || !collision) return
+    const targets = columns.flatMap(column => column.stages.map(([stage]) => stage))
+    const from = targets.indexOf(keyboardTarget.current ?? String(context.active?.data.current?.stage))
+    const target = targets[(from + direction + targets.length) % targets.length]
+    const rect = context.droppableRects.get(target)
+    if (!rect) return
+    keyboardTarget.current = target
+    return {
+      x: currentCoordinates.x + rect.left + rect.width / 2 - collision.left - collision.width / 2,
+      y: currentCoordinates.y + rect.top + rect.height / 2 - collision.top - collision.height / 2,
+    }
+  }
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: keyboardCoordinates }))
 
@@ -99,7 +101,9 @@ export function ApplicationBoard() {
   function end({ active: drag, over }: DragEndEvent) {
     const card = cards.find(item => item.id === drag.id)
     setActive(undefined)
-    if (card && over && over.id !== card.stage) void move({ card, stage: String(over.id) })
+    const stage = keyboardTarget.current ?? over?.id
+    keyboardTarget.current = undefined
+    if (card && stage && stage !== card.stage) void move({ card, stage: String(stage) })
   }
 
   return <>
@@ -113,9 +117,12 @@ export function ApplicationBoard() {
         <button type="button" onClick={() => setPending(undefined)}>Cancelar movimento</button>
       </div>
     </section>}
-    <DndContext sensors={sensors} collisionDetection={args => args.pointerCoordinates ? pointerWithin(args) : closestCenter(args)} onDragEnd={end}
-      onDragStart={event => setActive(cards.find(card => card.id === event.active.id))}
-      onDragCancel={() => setActive(undefined)}
+    <DndContext sensors={sensors} collisionDetection={args => args.pointerCoordinates ? pointerWithin(args) : keyboardTarget.current ? [{ id: keyboardTarget.current }] : closestCenter(args)} onDragEnd={end}
+      onDragStart={event => {
+        if (event.activatorEvent instanceof KeyboardEvent) keyboardTarget.current = String(event.active.data.current?.stage)
+        setActive(cards.find(card => card.id === event.active.id))
+      }}
+      onDragCancel={() => { keyboardTarget.current = undefined; setActive(undefined) }}
       accessibility={{
         screenReaderInstructions: { draggable: 'Pressione Espaço para pegar. Use as setas para escolher a etapa, Espaço para soltar e Escape para cancelar.' },
         announcements: {
