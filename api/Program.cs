@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Applications;
 using JobRadar.Api.Features.Resumes;
 using JobRadar.Api.Features.Aggregators;
 using JobRadar.Api.Features.Alerts;
@@ -147,6 +148,7 @@ public partial class Program
         app.MapPost("/api/remotive", async (Remotive source, CancellationToken ct) =>
             new { code = await source.Run(ct) });
         app.MapJobActions();
+        app.MapApplicationBoard();
         app.MapProfile();
         app.MapAnswers();
         app.MapResumes();

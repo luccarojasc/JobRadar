@@ -1,3 +1,4 @@
+import { ApplicationBoard } from './ApplicationBoard'
 import { Preparation } from './Preparation'
 import { Collection } from './Collection'
 import { Feed } from './Feed'
@@ -72,7 +73,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Dashboard />} />
         {sections.map(([path, label, Icon, text]) => <Route key={path} path={path} element={
-          path === "configuracoes" ? <Collection settings /> : path === "vagas" ? <Feed queue={queue} toggle={toggle} /> : path === "preparacao" ? <Preparation queue={queue} remove={id => setQueue(current => current.filter(item => item !== id))} /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
+          path === "configuracoes" ? <Collection settings /> : path === "vagas" ? <Feed queue={queue} toggle={toggle} /> : path === "preparacao" ? <Preparation queue={queue} remove={id => setQueue(current => current.filter(item => item !== id))} /> : path === "candidaturas" ? <ApplicationBoard /> : path === "perfil" ? <Profile /> : <><h1>{label}</h1><section className="card empty mt-6"><Icon size={40} />
             <h2>{path === 'atalhos' ? 'Navegação pelo teclado' : 'Em desenvolvimento'}</h2>
             <p>{text}</p><Link to="/">Voltar ao painel</Link>
           </section></>
