@@ -143,4 +143,72 @@ public sealed class BoardSchedulerTests : IDbContextFactory<JobRadarDb>, IDispos
         await run;
         Assert.Single(first.Calls);
     }
+
+    [Fact]
+    public async Task ProductionDiscoveryWaitsForAreas()
+    {
+        await new BoardScheduler(BoardCatalog.Seeds, [first], this, clock).RunDueAsync(default);
+        using var db = CreateDbContext();
+        Assert.Empty(db.Sources);
+        Assert.Empty(first.Calls);
+    }
+
+    private void Lead(string name, string kind = "MailAlert")
+    {
+        using var db = CreateDbContext();
+        var company = new Company { Name = name };
+        var source = new Source { SourceKey = Guid.NewGuid().ToString(), Kind = kind };
+        db.AddRange(company, source);
+        db.SaveChanges();
+        var job = new Job { CompanyId = company.Id, Title = "Developer", FirstSeenAt = clock.Now.UtcDateTime };
+        db.Jobs.Add(job);
+        db.SaveChanges();
+        db.Listings.Add(new Listing { SourceId = source.Id, JobId = job.Id, ExternalKey = "1",
+            FirstSeenAt = clock.Now.UtcDateTime, LastSeenAt = clock.Now.UtcDateTime });
+        db.SaveChanges();
+    }
+
+    [Fact]
+    public async Task OnlyVerifiedAlertNamesTriggerIndependentChecks()
+    {
+        Lead("Cloudflare", "Manual");
+        Lead("Wildlife Studios Example");
+        Lead("Unknown");
+        Lead("BREX");
+        Lead("Brex");
+        var board = new Board(Provider.Greenhouse, "brex");
+        first.Response = () => Task.FromResult(new CollectionResult(RunStatus.Partial, true));
+        await Scheduler().RunDueAsync(default);
+        Assert.Equal(board, Assert.Single(first.Calls).Board);
+        Assert.Null(Read(board).LastSuccessAt);
+        first.Response = () => Task.FromResult(new CollectionResult(RunStatus.Complete, true));
+        clock.Now = clock.Now.AddMinutes(15);
+        await Scheduler().RunDueAsync(default);
+        Assert.Equal(clock.Now.UtcDateTime.AddHours(12), Read(board).NextRunAt);
+        using (var db = CreateDbContext()) db.Listings.ExecuteDelete();
+        clock.Now = clock.Now.AddHours(6);
+        await Scheduler().RunDueAsync(default);
+        Assert.Equal(2, first.Calls.Count);
+        clock.Now = clock.Now.AddHours(6);
+        await Scheduler().RunDueAsync(default);
+        Assert.Equal(3, first.Calls.Count);
+    }
+
+    [Fact]
+    public async Task NewAlertHonorsProviderBackoffAndCannotEnrollWithoutMatch()
+    {
+        first.Response = () => Task.FromResult(new CollectionResult(RunStatus.RateLimited,
+            RetryAfter: TimeSpan.FromHours(2)));
+        await Scheduler(A).RunDueAsync(default);
+        Lead("Wildlife Studios");
+        first.Response = () => Task.FromResult(new CollectionResult(RunStatus.Complete));
+        await Scheduler().RunDueAsync(default);
+        Assert.Single(first.Calls);
+        clock.Now = clock.Now.AddHours(2);
+        await Scheduler().RunDueAsync(default);
+        Assert.False(Read(new(Provider.Greenhouse, "wildlifestudios")).Enabled);
+        clock.Now = clock.Now.AddDays(1);
+        await Scheduler().RunDueAsync(default);
+        Assert.Equal(2, first.Calls.Count);
+    }
 }

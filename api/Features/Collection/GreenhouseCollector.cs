@@ -60,7 +60,9 @@ public sealed class GreenhouseCollector(HttpClient client, IDbContextFactory<Job
             if (row is null || row.Id <= 0 || string.IsNullOrWhiteSpace(row.Title))
                 return new(RunStatus.Partial);
             var key = row.Id.ToString(CultureInfo.InvariantCulture);
-            var link = PublicPostingUrl(row.AbsoluteUrl) ?? $"https://job-boards.greenhouse.io/{board.Identifier}/jobs/{key}";
+            var careerUrl = board.CareerUrl(key);
+            if (careerUrl != null && row.AbsoluteUrl != careerUrl) return new(RunStatus.Partial);
+            var link = careerUrl ?? PublicPostingUrl(row.AbsoluteUrl) ?? $"https://job-boards.greenhouse.io/{board.Identifier}/jobs/{key}";
             if (!postings.TryAdd(key, new(row.Title.Trim(), link, Clean(row.CompanyName),
                 Clean(row.Location?.Name), PlainText(row.Content), row.Published?.UtcDateTime,
                 RequisitionKey: row.InternalId > 0 ? $"{board.Key}:{row.InternalId}" : null)))

@@ -25,11 +25,12 @@ public sealed class GreenhouseTests : IDbContextFactory<JobRadarDb>, IDisposable
     private sealed class FakeHandler : HttpMessageHandler
     {
         public string Body = Snapshot;
+        public string Identifier = "example";
         public HttpStatusCode Status = HttpStatusCode.OK;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             Assert.Equal(HttpMethod.Get, request.Method);
-            Assert.Equal("https://boards-api.greenhouse.io/v1/boards/example/jobs?content=true",
+            Assert.Equal($"https://boards-api.greenhouse.io/v1/boards/{Identifier}/jobs?content=true",
                 request.RequestUri?.AbsoluteUri);
             var response = new HttpResponseMessage(Status) { Content = new StringContent(Body) };
             if ((int)Status == 429)
@@ -299,5 +300,26 @@ public sealed class GreenhouseTests : IDbContextFactory<JobRadarDb>, IDisposable
         Assert.Null(job.TechnicalPercent);
         Assert.NotNull(job.ScoredAt);
         await app.StopAsync();
+    }
+
+    [Theory]
+    [InlineData("stripe", "https://stripe.com/jobs/search?gh_jid=21")]
+    [InlineData("brex", "https://www.brex.com/careers/21?gh_jid=21")]
+    public async Task CareerFeedRequiresAnExactCompanyLink(string identifier, string link)
+    {
+        handler.Identifier = identifier;
+        var board = new Board(Provider.Greenhouse, identifier);
+        using var db = CreateDbContext();
+        db.Sources.Add(new Source { SourceKey = board.Key, Kind = "Greenhouse", Enabled = true });
+        db.SaveChanges();
+        var collector = new GreenhouseCollector(client, this, TimeProvider.System, new Match());
+        handler.Body = $$"""
+            {"meta":{"total":1},"jobs":[{"id":21,"title":"Developer","location":{"name":"Remote"},"absolute_url":"{{link}}"}]}
+            """;
+        Assert.True((await collector.CollectAsync(board, null, default)).HasEligibleOpening);
+        Assert.Equal(link, db.Jobs.Single().ApplyUrl);
+        handler.Body = handler.Body.Replace("jid=21", "jid=22");
+        Assert.Equal(RunStatus.Partial, (await collector.CollectAsync(board, null, default)).Status);
+        Assert.Null(db.Listings.Single().ClosedAt);
     }
 }
