@@ -2,6 +2,12 @@
 
 **Versão interna.** Consulte os anúncios importados em **Vagas**. Os indicadores do painel ainda estão em desenvolvimento. A instalação será documentada após a validação da distribuição para Windows.
 
+## Cobertura das fontes
+
+A rodada de verificação confirmou uma coleta real em pelo menos um quadro de cada fonte direta (Greenhouse, Lever e Ashby). O quadro da Voxy no Lever retornou 404. Os alertas do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound passaram por testes simulados. A entrega e os modelos reais ainda precisam de confirmação individual. Apenas as vagas recebidas nos alertas podem ser importadas por esse canal.
+
+A Adzuna permanece desativada. A validação real da Remotive continua pendente por bloqueio de rede no ambiente de teste. Importar uma descrição manualmente recupera aquela oportunidade. Consulte o [registro de verificação](source-coverage.md) para os resultados por fonte.
+
 ## Configurações de coleta
 
 Em **Configurações**, marque **Ativar**, escolha o intervalo em minutos e clique em **Salvar** na linha da fonte. Desmarque e salve para pausar. O aplicativo guarda as escolhas em `collection.json` na pasta de dados. Um bloqueio explícito pelo ambiente tem prioridade.

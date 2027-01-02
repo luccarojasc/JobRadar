@@ -31,6 +31,8 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 
 ## v0.4.0 · Source coverage
 
+See the [eleven-provider verification record](docs/source-coverage.md) for live results and remaining gaps.
+
 - [x] JR-017 Connect the dedicated Outlook account and isolate report messages
 - [x] JR-018 Parse LinkedIn, Gupy and Indeed alerts
 - [x] JR-019 Parse Glassdoor, Vagas.com and Wellfound alerts
@@ -38,7 +40,7 @@ Versions before 1.0.0 are internal milestones. The trial at 0.3.0 runs in develo
 - [ ] JR-021 Enable Remotive with attribution and source links (manual import, live validation pending)
 - [x] JR-022 Import Greenhouse, Lever and Ashby job URLs and pasted descriptions
 - [x] JR-023 Discover eligible employers and supported career pages
-- [ ] JR-024 Add frequency controls, catch-up, manual refresh and load reduction
+- [x] JR-024 Add frequency controls, catch-up, manual refresh and load reduction
 - [ ] JR-025 Check all eleven channels individually and record any gaps
 
 ## v0.5.0 · Résumé preparation

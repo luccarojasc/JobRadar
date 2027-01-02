@@ -4,6 +4,7 @@
 
 ### Added
 
+- Record isolated checks for eleven providers and test each mail channel from simulated Graph messages through local storage.
 - Add persistent collection controls, source freshness, manual refresh and automatic recovery after high system load.
 - Discover verified employer boards from alerts and check supported career feeds every twelve hours after an eligible match.
 - Import a single Greenhouse, Lever or Ashby posting by link, or paste a description for local analysis.
