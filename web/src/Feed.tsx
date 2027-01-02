@@ -1,3 +1,4 @@
+import { Notes } from './Notes'
 import { Submission, type SubmissionInfo } from './Submission'
 import { Link } from 'react-router'
 import { CoverLetter } from './CoverLetter'
@@ -132,7 +133,8 @@ function Vacancy({ job, close, act }: { job: Job, close: () => void, act: Act })
     <Attribution link={job.adzuna}/>
     {info && <Actions job={job} act={act}/>}
     {info && <ResumeReview key={job.id} jobId={job.id} area={job.area} description={info.description}/>}
-    {info && <CoverLetter key={job.id} title={job.title} company={job.company} description={info.description}/>}
+    {info && <Notes key={'notes-' + job.id} jobId={job.id}/>}
+    {info && <CoverLetter key={'letter-' + job.id} title={job.title} company={job.company} description={info.description}/>}
     {failed ? <p role="alert">Não foi possível abrir esta vaga. Atualize a lista.</p> : !info ? <p>Carregando…</p> :
       <div className="grid md:grid-cols-2 gap-6 mt-5">
         <div><h3>Descrição e requisitos</h3>

@@ -212,3 +212,9 @@ Durante a revisão de uma vaga em **Preparação**, abra **Respostas para copiar
 Abra **Candidaturas** para consultar as vagas salvas e os envios registrados. Arraste um cartão para uma das etapas que aparecem durante o movimento, inclusive na coluna atual. Pelo teclado, use **Espaço** para pegar o cartão, as **setas** para escolher a etapa, **Espaço** para soltar e **Esc** para cancelar.
 
 Se o destino pressupõe um envio ainda sem registro, confirme apenas se você já enviou a candidatura no site. As mudanças ficam salvas no SQLite. Uma candidatura enviada continua no quadro se o anúncio for encerrado.
+
+### Notas e histórico
+
+Edite a **Nota da vaga** nos detalhes de **Vagas**. Em **Candidaturas**, clique em **Notas e histórico** no cartão para editar essa mesma nota ou registrar uma **Nota da candidatura**. Cada campo tem seu próprio botão de salvamento. Para apagar uma nota, limpe o campo e salve.
+
+O painel mostra a etapa atual e os eventos registrados, do mais recente ao mais antigo, com data e hora locais. Para mudar a etapa, feche os detalhes e arraste o cartão no quadro.

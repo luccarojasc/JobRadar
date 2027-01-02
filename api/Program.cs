@@ -149,6 +149,7 @@ public partial class Program
             new { code = await source.Run(ct) });
         app.MapJobActions();
         app.MapApplicationBoard();
+        app.MapNotes();
         app.MapProfile();
         app.MapAnswers();
         app.MapResumes();

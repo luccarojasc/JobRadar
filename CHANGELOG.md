@@ -4,6 +4,7 @@
 
 ### Added
 
+- Edit independent job and application notes and inspect the persisted stage history.
 - Add the five-column application board with sixteen drop destinations and explicit submission confirmation.
 - Open the original application form and record an explicitly confirmed submission once per vacancy.
 - Manage local answer templates and copy or adapt individual answers during preparation.

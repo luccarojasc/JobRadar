@@ -1,3 +1,4 @@
+import { Notes } from './Notes'
 import { useEffect, useRef, useState } from 'react'
 import {
   closestCenter, pointerWithin, DndContext, DragOverlay, KeyboardSensor, PointerSensor, useDraggable,
@@ -33,6 +34,17 @@ function DraggableCard({ card, disabled }: { card: Card, disabled: boolean }) {
     ref={setNodeRef} {...attributes} {...listeners}><Tile card={card}/></button>
 }
 
+function CardDetails({ card, onClose }: { card: Card, onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => { dialog.current?.showModal() }, [])
+  return <dialog ref={dialog} className="vacancy card" aria-labelledby="application-detail-title" onClose={onClose}>
+    <h2 id="application-detail-title">{card.title}</h2>
+    <p>{card.company}</p>
+    <Notes jobId={card.id} stages={labels}/>
+    <form method="dialog" className="mt-4"><button>Fechar detalhes</button></form>
+  </dialog>
+}
+
 function Destination({ stage, label }: { stage: string, label: string }) {
   const { setNodeRef, isOver } = useDroppable({ id: stage })
   return <div ref={setNodeRef} className={'board-target' + (isOver ? ' board-target-active' : '')}
@@ -46,6 +58,7 @@ async function getCards(signal?: AbortSignal): Promise<Card[]> {
 }
 
 export function ApplicationBoard() {
+  const [details, setDetails] = useState<Card>()
   const [cards, setCards] = useState<Card[]>([])
   const [active, setActive] = useState<Card>()
   const [pending, setPending] = useState<Move>()
@@ -139,12 +152,17 @@ export function ApplicationBoard() {
             <h2>{column.title} <small>{items.length}</small></h2>
             {active && <div className="board-destinations">{column.stages.map(([stage, label]) =>
               <Destination key={stage} stage={stage} label={label}/>)}</div>}
-            {items.map(card => <DraggableCard key={card.id} card={card} disabled={busy || !!pending}/>)}
+            {items.map(card => <div key={card.id} className="mb-3">
+              <DraggableCard card={card} disabled={busy || !!pending}/>
+              <button type="button" disabled={!!active || busy || !!pending}
+                aria-label={'Notas e histórico de ' + card.title} onClick={() => setDetails(card)}>Notas e histórico</button>
+            </div>)}
             {!items.length && !active && <p>Nenhuma candidatura</p>}
           </section>
         })}
       </div>
       <DragOverlay dropAnimation={null}>{active && <div className="board-tile"><Tile card={active}/></div>}</DragOverlay>
     </DndContext>
+    {details && <CardDetails card={details} onClose={() => setDetails(undefined)}/>}
   </>
 }
