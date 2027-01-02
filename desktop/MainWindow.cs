@@ -44,9 +44,11 @@ internal sealed class MainWindow : Form
             core.DownloadStarting += (_, e) =>
             {
                 var expected = "blob:" + origin.GetLeftPart(UriPartial.Authority) + "/";
-                e.Cancel = !e.DownloadOperation.Uri.StartsWith(expected, StringComparison.Ordinal) ||
-                    e.DownloadOperation.MimeType != "application/pdf" ||
-                    Path.GetFileName(e.ResultFilePath) != "curriculo.pdf";
+                var filename = Path.GetFileName(e.ResultFilePath);
+                var mime = e.DownloadOperation.MimeType.Split(';', 2)[0].Trim();
+                var allowed = (mime == "application/pdf" && filename == "curriculo.pdf") ||
+                    (mime == "text/csv" && filename is "vagas.csv" or "candidaturas.csv");
+                e.Cancel = !e.DownloadOperation.Uri.StartsWith(expected, StringComparison.Ordinal) || !allowed;
             };
             core.FrameNavigationStarting += (_, e) => e.Cancel = true;
             core.NavigationStarting += (_, e) =>

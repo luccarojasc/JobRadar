@@ -1,3 +1,4 @@
+using JobRadar.Api.Features.Exports;
 using JobRadar.Api.Features.Aggregators;
 using JobRadar.Api.Features.Adzuna;
 using System.Text.Json;
@@ -17,7 +18,8 @@ public static class FeedEndpoints
 
     public static void MapFeed(this WebApplication app)
     {
-        app.MapPost("/api/feed", List);
+        app.MapPost("/api/feed", (Search input, JobRadarDb db, CancellationToken ct) => List(input, db, ct));
+        app.MapPost("/api/feed/csv", (Search input, JobRadarDb db, CancellationToken ct) => List(input, db, ct, export: true));
         app.MapPut("/api/feed/size", SetSize);
         app.MapPost("/api/jobs/{id:int}/open", Open);
     }
@@ -42,7 +44,7 @@ public static class FeedEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<IResult> List(Search input, JobRadarDb db, CancellationToken ct)
+    private static async Task<IResult> List(Search input, JobRadarDb db, CancellationToken ct, bool export = false)
     {
         var track = input.Track ?? "Principal";
         if (track is not ("Principal" or "Pleno" or "Revisar" or "Desenvolvimento" or "Salvas") ||
@@ -81,6 +83,27 @@ public static class FeedEndpoints
               AND instr(fold(coalesce(json_extract(j.BreakdownJson,'$.matchedArea'),j.Area)),{area})
               AND instr(fold(Mode),{mode})
             """);
+        if (export)
+        {
+            var selected = await (from item in query
+                                  join job in db.Jobs on item.Id equals job.Id
+                                  join employer in db.Companies on job.CompanyId equals employer.Id
+                                  where track == "Salvas" ? item.Saved : item.Track == track
+                                  orderby item.Score descending, job.FirstSeenAt descending, job.Id descending
+                                  select new
+                                  {
+                                      job.Id, job.Title, employer.Name, item.Area, item.Mode, job.Location,
+                                      job.OverallScore, job.TechnicalPercent, job.SalaryMinMinor, job.SalaryMaxMinor,
+                                      job.Currency, job.PayPeriod, job.FirstSeenAt, job.ApplyUrl
+                                  }).ToListAsync(ct);
+            return Csv.Download("vagas.csv",
+                ["ID", "Vaga", "Empresa", "Área", "Modalidade", "Localização", "Nota geral", "Nota técnica (%)",
+                 "Salário mínimo (unidade menor)", "Salário máximo (unidade menor)", "Moeda", "Período salarial",
+                 "Primeira coleta (UTC)", "Link original"],
+                selected.Select(row => new object?[] { row.Id, row.Title, row.Name, row.Area, row.Mode, row.Location,
+                    row.OverallScore, row.TechnicalPercent, row.SalaryMinMinor, row.SalaryMaxMinor, row.Currency,
+                    row.PayPeriod, row.FirstSeenAt, row.ApplyUrl }));
+        }
         var counts = await query.GroupBy(x => x.Track).Select(g => new { Track = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Track, x => x.Count, ct);
         counts["Salvas"] = await query.CountAsync(x => x.Saved, ct);

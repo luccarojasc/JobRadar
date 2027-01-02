@@ -65,7 +65,7 @@ See the [eleven-provider verification record](docs/source-coverage.md) for live 
 ## v0.8.0 · Overview and reports
 
 - [x] JR-036 Calculate the eight dashboard indicators and selected-period response rate
-- [ ] JR-037 Deliver scheduled reports and important alerts to the dedicated mailbox
+- [x] JR-037 Deliver scheduled reports and important alerts to the dedicated mailbox
 - [ ] JR-038 Export job and application lists as CSV
 - [ ] JR-039 Export and import personal data locally
 - [ ] JR-040 Add keyboard shortcuts and check responsive layouts

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Export filtered vacancies and the application board as local CSV downloads.
 - Send optional scheduled summaries and important application alerts to the linked Outlook account.
 - Show live dashboard counts and a response rate grouped by submission date.
 - Apply unambiguous Outlook recruitment updates to a uniquely linked tracked application.
