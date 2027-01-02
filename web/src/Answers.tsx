@@ -75,7 +75,7 @@ export function Answers({ manage = false }: { manage?: boolean }) {
           onChange={e => setDraft({ ...draft, language: e.target.value })}>
           <option value="pt">Português</option><option value="en">Inglês</option>
         </select></label>
-        <label>Texto da resposta<textarea required maxLength={8000} value={draft.text}
+        <label>Texto da resposta<textarea aria-label="Texto da resposta" required maxLength={8000} value={draft.text}
           onChange={e => setDraft({ ...draft, text: e.target.value })}/></label>
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={!draft.prompt.trim() || !draft.text.trim() || confirm}>Salvar resposta</button>
@@ -93,7 +93,7 @@ export function Answers({ manage = false }: { manage?: boolean }) {
         <div className="w-full">
           <h3 className="wrap-anywhere">{answer.prompt}</h3>
           <p>{answer.language === 'pt' ? 'Português' : 'Inglês'}</p>
-          {adapted ? <label>Resposta para esta vaga<textarea maxLength={8000} value={text}
+          {adapted ? <label>Resposta para esta vaga<textarea aria-label="Resposta para esta vaga" maxLength={8000} value={text}
             onChange={e => setAdaptation({ id: answer.id, text: e.target.value })}/></label>
             : <p className="whitespace-pre-wrap wrap-anywhere">{text}</p>}
         </div>
