@@ -10,6 +10,12 @@ public class AlertTests
     [InlineData("alerts@jobs.linkedin.com", "New jobs for you", AlertSource.LinkedIn)]
     [InlineData("updates@gupy.io", "Vagas recomendadas", AlertSource.Gupy)]
     [InlineData("alerts@indeedmail.com", "Job alert", AlertSource.Indeed)]
+    [InlineData("alert@jobs.glassdoor.com", "Job matches", AlertSource.Glassdoor)]
+    [InlineData("alert@glassdoor.com.br", "Novos empregos", AlertSource.Glassdoor)]
+    [InlineData("alert@news.vagas.com.br", "Oportunidades para você", AlertSource.Vagas)]
+    [InlineData("alert@wellfound.com", "Recommended jobs", AlertSource.Wellfound)]
+    [InlineData("alert@wellfound.com.example.invalid", "Jobs", null)]
+    [InlineData("alert@vagas.com.br", "Entrevista para vaga", null)]
     [InlineData("alerts@linkedin.com.example.invalid", "Vagas", null)]
     [InlineData("alerts@notgupy.io", "Vagas", null)]
     [InlineData("alerts@indeed.com", "Entrevista para vaga", null)]
@@ -18,6 +24,67 @@ public class AlertTests
     {
         Assert.Equal(expected, AlertParser.Identify(from, from, subject));
         Assert.Null(AlertParser.Identify(from, "other@example.invalid", subject));
+    }
+
+    [Theory]
+    [InlineData(AlertSource.Glassdoor, "https://www.glassdoor.com.br/job-listing/design_JV_X.htm?src=mail&jl=123#x",
+        "https://www.glassdoor.com.br/job-listing/design_JV_X.htm?jl=123")]
+    [InlineData(AlertSource.Glassdoor, "https://www.glassdoor.com/partner/jobListing.htm?jobListingId=123&token=x",
+        "https://www.glassdoor.com/partner/jobListing.htm?jobListingId=123")]
+    [InlineData(AlertSource.Vagas, "https://vagas.com.br/vagas/v123/design?source=mail",
+        "https://www.vagas.com.br/vagas/v123/design")]
+    [InlineData(AlertSource.Vagas, "https://www.vagas.com.br/v123#x", "https://www.vagas.com.br/v123")]
+    [InlineData(AlertSource.Wellfound, "https://www.wellfound.com/jobs/123-design?source=x",
+        "https://wellfound.com/jobs/123-design")]
+    [InlineData(AlertSource.Wellfound, "https://wellfound.com/company/example/jobs/123-design?src=x",
+        "https://wellfound.com/company/example/jobs/123-design")]
+    public void BothFormatsKeepDirectJobIdentity(AlertSource source, string link, string clean)
+    {
+        var text = AlertParser.Parse(source, "text", $"Design | Example | City\n{link}");
+        var html = AlertParser.Parse(source, "html",
+            $"<a href='{System.Net.WebUtility.HtmlEncode(link)}'>Design | Example | City</a>");
+        var expected = new Opening(source, "123", clean, "Design", "Example", "City");
+        Assert.Equal(expected, Assert.Single(text));
+        Assert.Equal(expected, Assert.Single(html));
+    }
+
+    [Theory]
+    [InlineData(AlertSource.Glassdoor, "https://www.glassdoor.com/job-listing/a.htm?jl=123&jobListingId=456")]
+    [InlineData(AlertSource.Glassdoor, "https://www.glassdoor.com/job-listing/a.htm?jl=123&jl=456")]
+    [InlineData(AlertSource.Glassdoor, "https://www.glassdoor.com/redirect?jl=123")]
+    [InlineData(AlertSource.Glassdoor, "https://www.glassdoor.com/job-listing/example.htm")]
+    [InlineData(AlertSource.Vagas, "https://www.vagas.com.br.example.invalid/v123")]
+    [InlineData(AlertSource.Vagas, "https://www.vagas.com.br/vagas/analista")]
+    [InlineData(AlertSource.Wellfound, "https://wellfound.com/jobs/search")]
+    [InlineData(AlertSource.Wellfound, "https://www.vagas.com.br/v123")]
+    public void RejectAmbiguousAndNonJobLinks(AlertSource source, string link) =>
+        Assert.Empty(AlertParser.Parse(source, "text", "Example\n" + link));
+
+    [Fact]
+    public async Task ReplayUsesSeparateProviderKeysEvenForTheSameNumber()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            await using var app = Program.CreateApp([], dataDirectory: directory.FullName);
+            await Program.MigrateAsync(app);
+            var store = app.Services.GetRequiredService<AlertStore>();
+            var first = AlertParser.Parse(AlertSource.LinkedIn, "text", "Design https://linkedin.com/jobs/view/123");
+            Assert.Equal(1, await store.Import(first, default));
+            var expanded = first
+                .Concat(AlertParser.Parse(AlertSource.Glassdoor, "text", "Design https://www.glassdoor.com/job-listing/a.htm?jl=123"))
+                .Concat(AlertParser.Parse(AlertSource.Vagas, "text", "Design https://vagas.com.br/v123"))
+                .Concat(AlertParser.Parse(AlertSource.Wellfound, "text", "Design https://wellfound.com/jobs/123-design"));
+            Assert.Equal(3, await store.Import(expanded, default));
+            Assert.Equal(0, await store.Import(expanded, default));
+            Assert.Equal(0, await store.Import(AlertParser.Parse(AlertSource.Vagas, "text",
+                "Design https://www.vagas.com.br/vagas/v123/design"), default));
+            await using var scope = app.Services.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<JobRadarDb>();
+            Assert.Equal(4, await db.Listings.CountAsync());
+            Assert.Equal(4, await db.Sources.CountAsync());
+        }
+        finally { directory.Delete(true); }
     }
 
     [Fact]

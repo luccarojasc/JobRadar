@@ -4,6 +4,7 @@
 
 ### Added
 
+- Recognize Glassdoor, Vagas.com and Wellfound alert links and replay Inbox pages with provider-specific deduplication.
 - Import recognized LinkedIn, Gupy and Indeed alerts from the dedicated Inbox with optional polling.
 - Add optional Microsoft sign-in, protected local sessions and an Inbox diagnostic that ignores report copies.
 - Document the isolated live pilot and refine office and seniority checks. Space collection passes from completion.

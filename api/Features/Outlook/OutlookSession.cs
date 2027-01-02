@@ -105,7 +105,8 @@ public sealed class OutlookSession(string directory, string? clientId, InboxRead
                 return Results.Unauthorized();
             var result = await app.AcquireTokenSilent(Scopes, account).ExecuteAsync(ct);
             if (result.Account.HomeAccountId.Identifier != state.Account) return Results.Unauthorized();
-            var checkpoint = action == "alerts" ? "inbox:alerts" : Checkpoint;
+            // Replay older Inbox pages once for the expanded set of providers.
+            var checkpoint = action == "alerts" ? "inbox:alerts:v2" : Checkpoint;
             List<Opening>? alerts = action == "alerts" ? [] : null;
             var page = await reader.Check(result.AccessToken, state.Owner, state.Cursors.GetValueOrDefault(checkpoint), ct, alerts);
             // Commit jobs first. Replaying a page after a cache write failure is safe.

@@ -76,7 +76,7 @@ export function Outlook() {
         <button className="primary" disabled={busy}>Conectar com a Microsoft</button>
       </form>}
     {status?.linked && <p>
-      A importação lê o conteúdo de alertas reconhecidos do LinkedIn, Gupy e Indeed.
+      A importação lê o conteúdo de alertas reconhecidos do LinkedIn, Gupy, Indeed, Glassdoor, Vagas.com e Wellfound.
       Apenas os dados das vagas ficam no banco local. {status.automatic ? 'Consulta automática a cada 30 minutos.' : 'Importação manual.'}
     </p>}
     {status?.linked && <div className="flex flex-wrap gap-3 mt-3">

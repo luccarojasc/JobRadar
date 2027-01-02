@@ -22,6 +22,11 @@ Both sender addresses must match the same supported provider and the subject mus
 | LinkedIn | Numeric ID in a jobs/view path, including comm links |
 | Gupy | Employer subdomain plus numeric jobs path |
 | Indeed | Sixteen hexadecimal characters in the jk parameter |
+| Glassdoor | One numeric jl or jobListingId on a job detail link |
+| Vagas.com | Numeric ID in /v123 or /vagas/v123, with an optional title segment |
+| Wellfound | Numeric ID at the start of a jobs path segment, optionally under a company |
+
+The six-provider importer starts a new Inbox checkpoint on upgrade. It can revisit older messages still in the Inbox. Each call processes one page, so a large Inbox may need several calls. Previously imported listings keep their state. Identical numbers from different providers are independent. The diagnostic cursor stays unchanged.
 
 HTML links need a readable job title. Text alerts may place the title before the URL on the same or previous line. Optional company and location can follow the title separated by spaced vertical bars. Duplicate keys do not create new jobs. Missing alerts never close jobs. Unknown formats, indirect links and oversized bodies may be skipped. Coverage depends on delivered mail and recognized templates. Only synthetic examples have been verified.
 
